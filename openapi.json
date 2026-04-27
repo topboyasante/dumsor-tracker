@@ -618,6 +618,28 @@
                         "type": "string",
                         "title": "Region"
                     },
+                    "lat": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Lat"
+                    },
+                    "lng": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Lng"
+                    },
                     "status": {
                         "type": "string",
                         "enum": [
@@ -680,6 +702,8 @@
                     "id",
                     "name",
                     "region",
+                    "lat",
+                    "lng",
                     "status",
                     "label",
                     "last_report_at",
@@ -703,6 +727,28 @@
                     "region": {
                         "type": "string",
                         "title": "Region"
+                    },
+                    "lat": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Lat"
+                    },
+                    "lng": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Lng"
                     },
                     "status": {
                         "type": "string",
@@ -737,6 +783,8 @@
                     "id",
                     "name",
                     "region",
+                    "lat",
+                    "lng",
                     "status",
                     "label",
                     "last_report_at"
@@ -757,13 +805,37 @@
                     "region": {
                         "type": "string",
                         "title": "Region"
+                    },
+                    "lat": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Lat"
+                    },
+                    "lng": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Lng"
                     }
                 },
                 "type": "object",
                 "required": [
                     "id",
                     "name",
-                    "region"
+                    "region",
+                    "lat",
+                    "lng"
                 ],
                 "title": "ZoneSearchResult"
             },

@@ -14,4 +14,17 @@ export default defineConfig({
   server: {
     allowedHosts: ["thin-universe.outray.app"],
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          "vendor-react": ["react", "react-dom", "react-router-dom"],
+          "vendor-query": [
+            "@tanstack/react-query",
+            "@tanstack/react-query-devtools",
+          ],
+        },
+      },
+    },
+  },
 })

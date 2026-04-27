@@ -127,8 +127,34 @@
     }
   body {
     @apply bg-background text-foreground;
+    /* Prevent iOS rubber-band overscroll on the body so fixed bars stay put */
+    overscroll-behavior-y: none;
     }
   html {
     @apply font-sans;
+    /* Disable text auto-inflation when device is rotated on mobile */
+    -webkit-text-size-adjust: 100%;
     }
+  /* Larger tap targets on touch devices for native form controls */
+  button, [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    }
+}
+
+@utility pt-safe {
+  padding-top: max(env(safe-area-inset-top), 0px);
+}
+@utility pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 0px);
+}
+@utility pl-safe {
+  padding-left: max(env(safe-area-inset-left), 0px);
+}
+@utility pr-safe {
+  padding-right: max(env(safe-area-inset-right), 0px);
+}
+
+.zone-circle-blend {
+  mix-blend-mode: color-burn;
 }

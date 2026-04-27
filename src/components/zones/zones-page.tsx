@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { ChevronDown, Plus, Rss } from "lucide-react"
+import { ChevronDown, Plus, Rss, Search } from "lucide-react"
 
 import { BottomNav } from "./bottom-nav"
 import { ZoneCard } from "./zone-card"
@@ -58,7 +58,7 @@ export function ZonesPage() {
     const predicate = FILTER_PREDICATE[filter]
     return zones
       .filter((z) => predicate(z.status))
-      .sort((a, b) => relevanceScore(b) - relevanceScore(a))
+      .sort((a, b) => timestamp(b.last_report_at) - timestamp(a.last_report_at))
   }, [zonesQuery.data, filter])
 
   const totalContributions = useMemo(
@@ -67,9 +67,9 @@ export function ZonesPage() {
   )
 
   return (
-    <div className="relative min-h-svh bg-background pb-32">
-      <div className="mx-auto flex w-full max-w-md flex-col gap-6 px-5 pt-12">
-        <Header onChangeLocation={() => setSearchOpen(true)} />
+    <div className="relative min-h-svh bg-background pb-[calc(env(safe-area-inset-bottom)+8rem)]">
+      <div className="mx-auto flex w-full max-w-md flex-col gap-6 px-5 pt-[max(env(safe-area-inset-top),3rem)]">
+        <Header onSearchClick={() => setSearchOpen(true)} />
 
         <FilterChips active={filter} onChange={setFilter} />
 
@@ -112,9 +112,9 @@ export function ZonesPage() {
   )
 }
 
-function Header({ onChangeLocation }: { onChangeLocation: () => void }) {
+function Header({ onSearchClick }: { onSearchClick: () => void }) {
   return (
-    <header className="flex flex-col items-start gap-2">
+    <header className="flex flex-col items-start gap-4">
       <div className="flex items-center gap-2">
         <span className="relative inline-flex size-8 items-center justify-center" aria-hidden>
           <span className="absolute inset-0 rounded-full bg-brand/10" />
@@ -127,10 +127,19 @@ function Header({ onChangeLocation }: { onChangeLocation: () => void }) {
       </div>
       <button
         type="button"
-        onClick={onChangeLocation}
-        className="border-b border-brand pb-0.5 text-sm font-medium text-brand transition-colors hover:text-brand-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+        onClick={onSearchClick}
+        aria-label="Search zones"
+        className={cn(
+          "group flex w-full items-center gap-2.5 rounded-full border border-border bg-muted/40 px-4 py-2.5 text-left text-sm",
+          "transition-colors hover:border-foreground/20 hover:bg-muted/70",
+          "focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+        )}
       >
-        Search zones
+        <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+        <span className="flex-1 text-muted-foreground">Search zones by name...</span>
+        <kbd className="hidden h-5 items-center rounded border border-border bg-background px-1.5 font-mono text-[10px] font-medium text-muted-foreground sm:inline-flex">
+          ⌘K
+        </kbd>
       </button>
     </header>
   )
@@ -155,9 +164,9 @@ function FilterChips({
               aria-pressed={selected}
               onClick={() => onChange(chip.id)}
               className={cn(
-                "inline-flex items-center justify-center whitespace-nowrap rounded-full px-4 py-2.5 text-base transition-colors",
+                "inline-flex items-center justify-center whitespace-nowrap rounded-full px-3 py-1.5 text-xs transition-colors",
                 selected
-                  ? "border-2 border-brand-muted bg-brand font-serif text-brand-foreground"
+                  ? "border border-brand-muted bg-brand font-serif text-brand-foreground"
                   : "border border-border bg-muted/40 font-serif font-light text-foreground hover:bg-muted"
               )}
             >
@@ -292,9 +301,9 @@ function FloatingActionButton({ onClick }: { onClick: () => void }) {
       onClick={onClick}
       aria-label="Submit a new report"
       className={cn(
-        "fixed right-6 bottom-24 z-20 inline-flex size-14 items-center justify-center rounded-full",
+        "fixed right-5 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-20 inline-flex size-14 items-center justify-center rounded-full",
         "border-[3px] border-brand-muted bg-brand text-brand-foreground shadow-lg",
-        "transition-all hover:scale-105 hover:bg-brand-hover",
+        "transition-all hover:scale-105 hover:bg-brand-hover active:scale-95",
         "focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
       )}
     >
@@ -303,15 +312,6 @@ function FloatingActionButton({ onClick }: { onClick: () => void }) {
   )
 }
 
-function relevanceScore(zone: ZoneListItem): number {
-  const recency = zone.last_report_at ? new Date(zone.last_report_at).getTime() : 0
-  const severity =
-    zone.status === "confirmed_out"
-      ? 3
-      : zone.status === "conflicted"
-        ? 2
-        : zone.status === "unconfirmed"
-          ? 1
-          : 0
-  return recency + severity * 1_000_000
+function timestamp(iso: string | null): number {
+  return iso ? new Date(iso).getTime() : 0
 }

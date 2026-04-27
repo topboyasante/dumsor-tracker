@@ -28,7 +28,7 @@ export function ZoneDetailDialog({ zoneId, open, onOpenChange, onReport }: Props
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto p-0 sm:max-w-lg">
+      <DialogContent className="max-h-[85svh] overflow-y-auto p-0 sm:max-w-lg">
         {isLoading ? (
           <DetailSkeleton />
         ) : isError ? (
@@ -42,7 +42,7 @@ export function ZoneDetailDialog({ zoneId, open, onOpenChange, onReport }: Props
           </div>
         ) : data ? (
           <>
-            <DialogHeader className="gap-2 px-6 pt-6 pb-3">
+            <DialogHeader className="gap-2 px-5 sm:px-6 pt-6 pb-3">
               <div className="flex items-start justify-between gap-3 pr-8">
                 <DialogTitle className="text-xl leading-tight">{data.name}</DialogTitle>
                 <StatusBadge status={data.status} label={data.label} />
@@ -55,7 +55,7 @@ export function ZoneDetailDialog({ zoneId, open, onOpenChange, onReport }: Props
 
             <Separator />
 
-            <div className="flex flex-col gap-6 px-6 py-5">
+            <div className="flex flex-col gap-6 px-5 sm:px-6 py-5">
               <Stats
                 lastReportAt={data.last_report_at}
                 outageStartedAt={data.outage_started_at}
@@ -67,7 +67,7 @@ export function ZoneDetailDialog({ zoneId, open, onOpenChange, onReport }: Props
             </div>
 
             {onReport && (
-              <DialogFooter className="px-6 pb-6">
+              <DialogFooter className="px-5 sm:px-6 pb-6">
                 <Button onClick={() => onReport(data.id)} className="gap-1.5">
                   <Plus className="size-4" aria-hidden />
                   Report status for this zone
@@ -141,8 +141,10 @@ function ETACard({ eta }: { eta: ETAResult }) {
         </span>
       </div>
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-2xl font-semibold tabular-nums">{eta.label}</span>
-        <span className="text-xs text-muted-foreground">
+        <span className="text-2xl font-semibold tabular-nums">
+          ~{formatClock(eta.estimated_on_at)}
+        </span>
+        <span className="text-xs text-muted-foreground tabular-nums">
           {eta.remaining_min}m remaining
         </span>
       </div>
@@ -152,11 +154,19 @@ function ETACard({ eta }: { eta: ETAResult }) {
           style={{ width: `${pct}%` }}
         />
       </div>
+      <p className="text-xs text-muted-foreground">{eta.label}</p>
       <p className="text-xs text-muted-foreground tabular-nums">
         {eta.elapsed_min}m elapsed · avg {eta.average_duration_min}m
       </p>
     </div>
   )
+}
+
+function formatClock(iso: string): string {
+  return new Date(iso).toLocaleTimeString(undefined, {
+    hour: "numeric",
+    minute: "2-digit",
+  })
 }
 
 function FeedSection({ feed }: { feed: FeedEntry[] }) {

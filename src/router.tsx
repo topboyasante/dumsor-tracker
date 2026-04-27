@@ -2,13 +2,13 @@ import { createBrowserRouter } from "react-router-dom"
 
 import App from "@/App"
 import Home from "@/routes/home"
-import MapRoute from "@/routes/map"
-import Report from "@/routes/report"
+import RouteError from "@/routes/route-error"
 
 export const router = createBrowserRouter([
   {
     path: "/",
     element: <App />,
+    errorElement: <RouteError />,
     children: [
       {
         index: true,
@@ -16,11 +16,21 @@ export const router = createBrowserRouter([
       },
       {
         path: "map",
-        element: <MapRoute />,
+        lazy: async () => {
+          const { default: MapRoute } = await import("@/routes/map")
+          return { Component: MapRoute }
+        },
       },
       {
         path: "report",
-        element: <Report />,
+        lazy: async () => {
+          const { default: Report } = await import("@/routes/report")
+          return { Component: Report }
+        },
+      },
+      {
+        path: "*",
+        element: <RouteError />,
       },
     ],
   },

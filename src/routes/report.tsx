@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { Loader2, MapPin, Power, PowerOff, Target, X } from "lucide-react"
 import { toast } from "sonner"
@@ -27,6 +27,7 @@ import type { ReportStatus } from "@/lib/api"
 import { cn } from "@/lib/utils"
 
 const NO_ZONE = "__none__"
+const PRESENCE_THRESHOLD_KM = 2
 
 type Coords = { lat: number; lng: number }
 
@@ -44,6 +45,38 @@ export function Report() {
   const [geoError, setGeoError] = useState<string | null>(null)
   const [geoLoading, setGeoLoading] = useState(false)
   const [conflictOpen, setConflictOpen] = useState(false)
+  const [presenceOpen, setPresenceOpen] = useState(false)
+  const [userPosition, setUserPosition] = useState<Coords | null>(null)
+
+  useEffect(() => {
+    if (!("geolocation" in navigator)) return
+    let cancelled = false
+
+    const getPosition = () => {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          if (cancelled) return
+          setUserPosition({ lat: pos.coords.latitude, lng: pos.coords.longitude })
+        },
+        () => {},
+        { enableHighAccuracy: false, timeout: 5_000, maximumAge: 60_000 }
+      )
+    }
+
+    if ("permissions" in navigator) {
+      navigator.permissions
+        .query({ name: "geolocation" as PermissionName })
+        .then((perm) => {
+          if (cancelled || perm.state !== "granted") return
+          getPosition()
+        })
+        .catch(() => {})
+    }
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const stamp = useMemo(() => formatStamp(new Date()), [])
 
@@ -58,7 +91,9 @@ export function Report() {
     setGeoLoading(true)
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude })
+        const next = { lat: pos.coords.latitude, lng: pos.coords.longitude }
+        setCoords(next)
+        setUserPosition(next)
         setGeoLoading(false)
       },
       (err) => {
@@ -103,6 +138,15 @@ export function Report() {
     return null
   }, [hasZone, status, reportCounts])
 
+  const presenceConflict = useMemo<{ distanceKm: number } | null>(() => {
+    if (!hasZone || !userPosition) return null
+    const zoneLat = selectedZone?.lat ?? zoneDetail.data?.lat
+    const zoneLng = selectedZone?.lng ?? zoneDetail.data?.lng
+    if (zoneLat == null || zoneLng == null) return null
+    const distanceKm = haversineKm(userPosition, { lat: zoneLat, lng: zoneLng })
+    return distanceKm > PRESENCE_THRESHOLD_KM ? { distanceKm } : null
+  }, [hasZone, userPosition, selectedZone, zoneDetail.data])
+
   const submit = () => {
     submitReport.mutate(
       {
@@ -137,20 +181,33 @@ export function Report() {
       setConflictOpen(true)
       return
     }
+    if (presenceConflict) {
+      setPresenceOpen(true)
+      return
+    }
     submit()
   }
 
   const confirmConflict = () => {
     setConflictOpen(false)
+    if (presenceConflict) {
+      setPresenceOpen(true)
+      return
+    }
+    submit()
+  }
+
+  const confirmPresence = () => {
+    setPresenceOpen(false)
     submit()
   }
 
   return (
     <div className="flex min-h-svh flex-col bg-background">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
-        <header className="flex items-start justify-between gap-3 px-6 pt-12 pb-5">
-          <div className="flex flex-col gap-1">
-            <h1 className="font-serif text-[34px] leading-9 tracking-tight text-foreground">
+        <header className="flex items-start justify-between gap-3 px-5 pb-5 pt-[calc(env(safe-area-inset-top)+4rem)] sm:px-6">
+          <div className="flex min-w-0 flex-col gap-1">
+            <h1 className="font-serif text-3xl leading-9 tracking-tight text-foreground sm:text-[34px]">
               Record your update
             </h1>
             <p className="text-sm font-medium text-brand">
@@ -161,13 +218,20 @@ export function Report() {
             type="button"
             onClick={closeAndGoHome}
             aria-label="Close"
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border text-foreground/60 transition-colors hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className={cn(
+              "inline-flex size-11 shrink-0 items-center justify-center rounded-full border",
+              "border-red-500/40 bg-red-500/5 text-red-600 transition-colors",
+              "hover:bg-red-500/10 hover:text-red-700",
+              "active:bg-red-500/15",
+              "focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500/60",
+              "dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/20"
+            )}
           >
-            <X className="size-4" aria-hidden />
+            <X className="size-5" aria-hidden />
           </button>
         </header>
 
-        <div className="flex flex-1 flex-col gap-7 px-6 pb-6">
+        <div className="flex flex-1 flex-col gap-7 px-5 pb-6 sm:px-6">
           <Field label="Status">
             <ToggleGroup
               type="single"
@@ -179,20 +243,30 @@ export function Report() {
                 value="on"
                 aria-label="Power on"
                 className={cn(
-                  "h-12 gap-2 rounded-lg border data-[state=on]:border-emerald-500/60 data-[state=on]:bg-emerald-500/10 data-[state=on]:text-emerald-700 dark:data-[state=on]:text-emerald-400"
+                  "h-14 gap-2 rounded-lg border text-base font-medium transition-colors",
+                  "border-emerald-500/40 bg-emerald-500/5 text-emerald-700",
+                  "hover:bg-emerald-500/10",
+                  "data-[state=on]:border-emerald-600 data-[state=on]:bg-emerald-600 data-[state=on]:text-white",
+                  "dark:text-emerald-400 dark:bg-emerald-500/10",
+                  "dark:data-[state=on]:bg-emerald-600 dark:data-[state=on]:text-white"
                 )}
               >
-                <Power className="size-4" aria-hidden />
+                <Power className="size-5" aria-hidden />
                 Power on
               </ToggleGroupItem>
               <ToggleGroupItem
                 value="out"
                 aria-label="Power out"
                 className={cn(
-                  "h-12 gap-2 rounded-lg border data-[state=on]:border-red-500/60 data-[state=on]:bg-red-500/10 data-[state=on]:text-red-700 dark:data-[state=on]:text-red-400"
+                  "h-14 gap-2 rounded-lg border text-base font-medium transition-colors",
+                  "border-red-500/40 bg-red-500/5 text-red-600",
+                  "hover:bg-red-500/10",
+                  "data-[state=on]:border-red-600 data-[state=on]:bg-red-600 data-[state=on]:text-white",
+                  "dark:text-red-400 dark:bg-red-500/10",
+                  "dark:data-[state=on]:bg-red-600 dark:data-[state=on]:text-white"
                 )}
               >
-                <PowerOff className="size-4" aria-hidden />
+                <PowerOff className="size-5" aria-hidden />
                 Power out
               </ToggleGroupItem>
             </ToggleGroup>
@@ -247,9 +321,11 @@ export function Report() {
           onClick={handleSubmit}
           disabled={!canSubmit}
           className={cn(
-            "flex w-full items-center justify-center gap-2 border-t border-border py-5 font-serif text-base tracking-[0.18em] uppercase",
+            "flex w-full items-center justify-center gap-2 border-t border-border pt-5 pb-[max(env(safe-area-inset-bottom),1.25rem)]",
+            "font-serif text-base tracking-[0.18em] uppercase",
             "bg-gradient-to-b from-muted/40 to-muted text-foreground transition-opacity",
             "hover:from-muted/60 hover:to-muted/90",
+            "active:from-muted/80 active:to-muted",
             "disabled:cursor-not-allowed disabled:opacity-50"
           )}
         >
@@ -260,8 +336,50 @@ export function Report() {
         </button>
       </div>
 
+      <AlertDialog open={presenceOpen} onOpenChange={setPresenceOpen}>
+        <AlertDialogContent className="data-[size=default]:max-w-[calc(100%-1.5rem)] data-[size=default]:sm:max-w-md">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-serif text-2xl font-normal tracking-tight">
+              You're not nearby
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              You look about{" "}
+              <span className="font-medium text-foreground">
+                {presenceConflict ? formatDistance(presenceConflict.distanceKm) : ""}
+              </span>{" "}
+              from {selectedZone?.name ?? "this zone"}. Are you sure the lights are{" "}
+              <span
+                className={cn(
+                  "font-medium",
+                  status === "out"
+                    ? "text-red-600 dark:text-red-500"
+                    : "text-emerald-600 dark:text-emerald-500"
+                )}
+              >
+                {status === "out" ? "off" : "on"}
+              </span>{" "}
+              there?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Never mind</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmPresence}
+              className={cn(
+                "text-white",
+                status === "out"
+                  ? "bg-red-600 hover:bg-red-700"
+                  : "bg-emerald-600 hover:bg-emerald-700"
+              )}
+            >
+              Yes, log it anyway
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <AlertDialog open={conflictOpen} onOpenChange={setConflictOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent className="data-[size=default]:max-w-[calc(100%-1.5rem)] data-[size=default]:sm:max-w-md">
           <AlertDialogHeader>
             <AlertDialogTitle className="font-serif text-2xl font-normal tracking-tight">
               {conflict?.direction === "on"
@@ -344,6 +462,25 @@ function formatStamp(d: Date): { date: string; time: string } {
     date: `${day}${ordinal(day)} ${month}, ${year}`,
     time: `${hours12}:${minutes}${meridiem}`,
   }
+}
+
+function haversineKm(a: Coords, b: Coords): number {
+  const R = 6371
+  const toRad = (deg: number) => (deg * Math.PI) / 180
+  const dLat = toRad(b.lat - a.lat)
+  const dLng = toRad(b.lng - a.lng)
+  const lat1 = toRad(a.lat)
+  const lat2 = toRad(b.lat)
+  const x =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(x)))
+}
+
+function formatDistance(km: number): string {
+  if (km < 1) return `${Math.round(km * 1000)}m`
+  if (km < 10) return `${km.toFixed(1)}km`
+  return `${Math.round(km)}km`
 }
 
 function ordinal(n: number): string {
