@@ -29,7 +29,7 @@ export function ZoneDetailDialog({ zoneId, open, onOpenChange, onReport }: Props
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85svh] overflow-y-auto p-0 sm:max-w-lg">
+      <DialogContent className="max-h-[85svh] overflow-x-hidden overflow-y-auto p-0 sm:max-w-lg">
         {isLoading ? (
           <DetailSkeleton />
         ) : isError ? (
@@ -43,15 +43,19 @@ export function ZoneDetailDialog({ zoneId, open, onOpenChange, onReport }: Props
           </div>
         ) : data ? (
           <>
-            <DialogHeader className="gap-2 px-5 sm:px-6 pt-6 pb-3">
-              <div className="flex items-start justify-between gap-3 pr-8">
-                <DialogTitle className="text-xl leading-tight">{data.name}</DialogTitle>
-                <StatusBadge status={data.status} label={data.label} />
-              </div>
+            <DialogHeader className="gap-2 px-5 pt-6 pb-3 sm:px-6">
+              <DialogTitle className="pr-10 text-lg leading-tight break-words sm:text-xl">
+                {data.name}
+              </DialogTitle>
               <DialogDescription className="flex items-center gap-1.5">
-                <MapPin className="size-3.5" aria-hidden />
-                {data.region}
+                <MapPin className="size-3.5 shrink-0" aria-hidden />
+                <span className="truncate">{data.region}</span>
               </DialogDescription>
+              <StatusBadge
+                status={data.status}
+                label={data.label}
+                className="self-start"
+              />
             </DialogHeader>
 
             <Separator />
@@ -68,10 +72,13 @@ export function ZoneDetailDialog({ zoneId, open, onOpenChange, onReport }: Props
             </div>
 
             {onReport && (
-              <DialogFooter className="px-5 sm:px-6 pb-6">
-                <Button onClick={() => onReport(data.id)} className="gap-1.5">
+              <DialogFooter className="px-5 pb-6 sm:px-6">
+                <Button
+                  onClick={() => onReport(data.id)}
+                  className="w-full gap-1.5 whitespace-normal sm:w-auto"
+                >
                   <Plus className="size-4" aria-hidden />
-                  Report status for this zone
+                  Report this zone
                 </Button>
               </DialogFooter>
             )}

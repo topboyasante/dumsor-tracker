@@ -238,18 +238,23 @@ export function Report() {
               type="single"
               value={status}
               onValueChange={(v) => v && setStatus(v as ReportStatus)}
-              className="grid grid-cols-2 gap-2"
+              className="grid w-full grid-cols-2 gap-2"
             >
               <ToggleGroupItem
                 value="on"
                 aria-label="Power on"
                 className={cn(
-                  "h-14 gap-2 rounded-lg border text-base font-medium transition-colors",
-                  "border-emerald-500/40 bg-emerald-500/5 text-emerald-700",
-                  "hover:bg-emerald-500/10",
-                  "data-[state=on]:border-emerald-600 data-[state=on]:bg-emerald-600 data-[state=on]:text-white",
-                  "dark:text-emerald-400 dark:bg-emerald-500/10",
-                  "dark:data-[state=on]:bg-emerald-600 dark:data-[state=on]:text-white"
+                  "h-14 w-full gap-2 rounded-lg text-base font-medium",
+                  "bg-linear-to-t from-emerald-100 to-emerald-50 text-emerald-700",
+                  "border border-b-2 border-emerald-400/60 shadow-md shadow-emerald-900/10",
+                  "ring-1 ring-inset ring-white/60",
+                  "transition-[filter] duration-200 hover:brightness-95 active:brightness-90",
+                  "data-[state=on]:from-emerald-600 data-[state=on]:to-emerald-500 data-[state=on]:text-white",
+                  "data-[state=on]:border-zinc-950/40 data-[state=on]:ring-white/25 data-[state=on]:shadow-emerald-900/30",
+                  "data-[state=on]:hover:brightness-110",
+                  "dark:from-emerald-950/40 dark:to-emerald-950/20 dark:text-emerald-400 dark:border-emerald-800/50",
+                  "dark:ring-white/5 dark:inset-shadow-2xs dark:inset-shadow-white/5 dark:border-x-0 dark:border-t-0",
+                  "dark:data-[state=on]:from-emerald-500 dark:data-[state=on]:to-emerald-600 dark:data-[state=on]:text-white dark:data-[state=on]:border-zinc-950/50"
                 )}
               >
                 <Power className="size-5" aria-hidden />
@@ -259,12 +264,17 @@ export function Report() {
                 value="out"
                 aria-label="Power out"
                 className={cn(
-                  "h-14 gap-2 rounded-lg border text-base font-medium transition-colors",
-                  "border-red-500/40 bg-red-500/5 text-red-600",
-                  "hover:bg-red-500/10",
-                  "data-[state=on]:border-red-600 data-[state=on]:bg-red-600 data-[state=on]:text-white",
-                  "dark:text-red-400 dark:bg-red-500/10",
-                  "dark:data-[state=on]:bg-red-600 dark:data-[state=on]:text-white"
+                  "h-14 w-full gap-2 rounded-lg text-base font-medium",
+                  "bg-linear-to-t from-red-100 to-red-50 text-red-700",
+                  "border border-b-2 border-red-400/60 shadow-md shadow-red-900/10",
+                  "ring-1 ring-inset ring-white/60",
+                  "transition-[filter] duration-200 hover:brightness-95 active:brightness-90",
+                  "data-[state=on]:from-red-600 data-[state=on]:to-red-500 data-[state=on]:text-white",
+                  "data-[state=on]:border-zinc-950/40 data-[state=on]:ring-white/25 data-[state=on]:shadow-red-900/30",
+                  "data-[state=on]:hover:brightness-110",
+                  "dark:from-red-950/40 dark:to-red-950/20 dark:text-red-400 dark:border-red-800/50",
+                  "dark:ring-white/5 dark:inset-shadow-2xs dark:inset-shadow-white/5 dark:border-x-0 dark:border-t-0",
+                  "dark:data-[state=on]:from-red-500 dark:data-[state=on]:to-red-600 dark:data-[state=on]:text-white dark:data-[state=on]:border-zinc-950/50"
                 )}
               >
                 <PowerOff className="size-5" aria-hidden />
@@ -294,10 +304,11 @@ export function Report() {
             <Field label="Location">
               <Button
                 type="button"
-                variant="outline"
+                variant="secondary"
+                size="lg"
                 onClick={useMyLocation}
                 disabled={geoLoading}
-                className="w-full justify-start gap-2"
+                className="w-full gap-2"
               >
                 {geoLoading ? (
                   <Loader2 className="size-4 animate-spin" aria-hidden />
@@ -315,26 +326,20 @@ export function Report() {
               {geoError && <p className="mt-2 text-xs text-destructive">{geoError}</p>}
             </Field>
           )}
-        </div>
 
-        <button
-          type="button"
-          onClick={handleSubmit}
-          disabled={!canSubmit}
-          className={cn(
-            "flex w-full items-center justify-center gap-2 border-t border-border pt-5 pb-[max(env(safe-area-inset-bottom),1.25rem)]",
-            "font-serif text-base tracking-[0.18em] uppercase",
-            "bg-gradient-to-b from-muted/40 to-muted text-foreground transition-opacity",
-            "hover:from-muted/60 hover:to-muted/90",
-            "active:from-muted/80 active:to-muted",
-            "disabled:cursor-not-allowed disabled:opacity-50"
-          )}
-        >
-          {submitReport.isPending && (
-            <Loader2 className="size-4 animate-spin" aria-hidden />
-          )}
-          Post my update
-        </button>
+          <Button
+            type="button"
+            size="lg"
+            onClick={handleSubmit}
+            disabled={!canSubmit}
+            className="mt-2 w-full gap-2"
+          >
+            {submitReport.isPending && (
+              <Loader2 className="size-4 animate-spin" aria-hidden />
+            )}
+            Post my update
+          </Button>
+        </div>
       </div>
 
       <AlertDialog open={presenceOpen} onOpenChange={setPresenceOpen}>
