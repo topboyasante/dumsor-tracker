@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react"
+import { useNavigate } from "react-router-dom"
 import { Circle, CircleMarker, MapContainer, TileLayer, useMap } from "react-leaflet"
 import { LatLngBounds } from "leaflet"
 import "leaflet/dist/leaflet.css"
@@ -39,6 +40,7 @@ const TILE_URL_DARK =
   "https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png"
 
 export function ZonesMap() {
+  const navigate = useNavigate()
   const zonesQuery = useZones()
   const geo = useGeolocation()
   const theme = useResolvedTheme()
@@ -117,7 +119,10 @@ export function ZonesMap() {
         zoneId={selectedId}
         open={sheetOpen}
         onOpenChange={setSheetOpen}
-        onReport={() => setSheetOpen(false)}
+        onReport={(id) => {
+          setSheetOpen(false)
+          navigate(`/report?zone=${id}`)
+        }}
       />
     </>
   )
