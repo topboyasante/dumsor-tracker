@@ -365,6 +365,7 @@ export function Report() {
           <AlertDialogFooter>
             <AlertDialogCancel>Never mind</AlertDialogCancel>
             <AlertDialogAction
+              variant="ghost"
               onClick={confirmPresence}
               className={cn(
                 "text-white",
@@ -414,6 +415,7 @@ export function Report() {
           <AlertDialogFooter>
             <AlertDialogCancel>Never mind</AlertDialogCancel>
             <AlertDialogAction
+              variant="ghost"
               onClick={confirmConflict}
               className={cn(
                 "text-white",

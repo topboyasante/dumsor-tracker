@@ -29,7 +29,7 @@ export function ZoneDetailDialog({ zoneId, open, onOpenChange, onReport }: Props
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85svh] overflow-y-auto p-0 sm:max-w-lg">
+      <DialogContent className="max-h-[85svh] overflow-x-hidden overflow-y-auto p-0 sm:max-w-lg">
         {isLoading ? (
           <DetailSkeleton />
         ) : isError ? (
@@ -44,14 +44,16 @@ export function ZoneDetailDialog({ zoneId, open, onOpenChange, onReport }: Props
         ) : data ? (
           <>
             <DialogHeader className="gap-2 px-5 sm:px-6 pt-6 pb-3">
-              <div className="flex items-start justify-between gap-3 pr-8">
+              <div className="pr-12">
                 <DialogTitle className="text-xl leading-tight">{data.name}</DialogTitle>
-                <StatusBadge status={data.status} label={data.label} />
               </div>
-              <DialogDescription className="flex items-center gap-1.5">
-                <MapPin className="size-3.5" aria-hidden />
-                {data.region}
-              </DialogDescription>
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusBadge status={data.status} label={data.label} />
+                <DialogDescription className="flex items-center gap-1.5">
+                  <MapPin className="size-3.5" aria-hidden />
+                  {data.region}
+                </DialogDescription>
+              </div>
             </DialogHeader>
 
             <Separator />
