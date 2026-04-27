@@ -32,8 +32,12 @@ function Legend() {
         <span className="text-base font-bold leading-6 text-foreground">Dum</span>
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <span className="size-3 rounded-full bg-[#F0F300]" aria-hidden />
+        <span className="size-3 rounded-full bg-[#22C55E]" aria-hidden />
         <span className="text-base font-bold leading-6 text-foreground">Sor</span>
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span className="size-3 rounded-full bg-[#94A3B8]" aria-hidden />
+        <span className="text-base font-bold leading-6 text-foreground">Unconfirmed</span>
       </span>
     </div>
   )

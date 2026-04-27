@@ -24,8 +24,8 @@ const STATUS_TONE: Record<ZoneStatus, ToneKey> = {
 
 const TONE_STYLE: Record<ToneKey, { color: string; fillOpacity: number; weight: number }> = {
   dum: { color: "#F50000", fillOpacity: 1, weight: 0 },
-  sor: { color: "#F0F300", fillOpacity: 1, weight: 0 },
-  muted: { color: "#94a3b8", fillOpacity: 0.3, weight: 0 },
+  sor: { color: "#22C55E", fillOpacity: 1, weight: 0 },
+  muted: { color: "#94A3B8", fillOpacity: 0.5, weight: 0 },
 }
 
 type LocatedZone = ZoneListItem & { lat: number; lng: number }
