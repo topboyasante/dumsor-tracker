@@ -14,6 +14,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
+import { ComicText } from "@/components/ui/comic-text"
 import {
   Select,
   SelectContent,
@@ -46,6 +47,7 @@ export function Report() {
   const [geoLoading, setGeoLoading] = useState(false)
   const [conflictOpen, setConflictOpen] = useState(false)
   const [presenceOpen, setPresenceOpen] = useState(false)
+  const [successStatus, setSuccessStatus] = useState<ReportStatus | null>(null)
   const [userPosition, setUserPosition] = useState<Coords | null>(null)
 
   useEffect(() => {
@@ -156,12 +158,9 @@ export function Report() {
         lng: hasCoords ? coords!.lng : null,
       },
       {
-        onSuccess: (data) => {
-          sileo.success({
-            title: "Update posted",
-            description: `${data.zone.name} marked as ${data.zone.label.toLowerCase()}.`,
-          })
-          closeAndGoHome()
+        onSuccess: () => {
+          setSuccessStatus(status as ReportStatus)
+          setTimeout(() => closeAndGoHome(), 1800)
         },
         onError: (err) => {
           const msg =
@@ -204,7 +203,17 @@ export function Report() {
   }
 
   return (
-    <div className="flex min-h-svh flex-col bg-background">
+    <div className="relative flex min-h-svh flex-col bg-background">
+      {successStatus && (
+        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-background">
+          <ComicText fontSize={7}>
+            {successStatus === "out" ? "DUM!" : "SOR!"}
+          </ComicText>
+          <p className="text-sm text-muted-foreground">
+            {successStatus === "out" ? "Lights are out. Stay safe." : "Power is back!"}
+          </p>
+        </div>
+      )}
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
         <header className="flex items-start justify-between gap-3 px-5 pb-5 pt-[calc(env(safe-area-inset-top)+4rem)] sm:px-6">
           <div className="flex min-w-0 flex-col gap-1">
