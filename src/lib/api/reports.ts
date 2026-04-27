@@ -14,7 +14,7 @@ export function useSubmitReport() {
   return useMutation({
     mutationFn: submitReport,
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: zoneKeys.list() })
+      queryClient.invalidateQueries({ queryKey: zoneKeys.lists() })
       queryClient.invalidateQueries({ queryKey: zoneKeys.detail(data.zone.id) })
     },
   })

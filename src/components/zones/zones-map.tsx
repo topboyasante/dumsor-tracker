@@ -44,7 +44,8 @@ export function ZonesMap() {
   const bounds = useMemo(() => boundsAround(center, SCOPE_RADIUS_METERS), [center])
 
   const zones = useMemo(
-    () => (zonesQuery.data ?? []).filter(hasCoords),
+    () =>
+      (zonesQuery.data?.pages.flatMap((p) => p.items) ?? []).filter(hasCoords),
     [zonesQuery.data]
   )
 

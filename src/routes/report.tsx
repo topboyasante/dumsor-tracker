@@ -22,7 +22,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { ApiError, useSubmitReport, useZone, useZones } from "@/lib/api"
+import { ApiError, useSubmitReport, useZone, useZonesPage } from "@/lib/api"
 import type { ReportStatus } from "@/lib/api"
 import { cn } from "@/lib/utils"
 
@@ -36,7 +36,7 @@ export function Report() {
   const [params] = useSearchParams()
   const defaultZoneId = params.get("zone") ?? undefined
 
-  const zonesQuery = useZones()
+  const zonesQuery = useZonesPage(1, 100)
   const submitReport = useSubmitReport()
 
   const [status, setStatus] = useState<ReportStatus | "">("")
@@ -109,7 +109,7 @@ export function Report() {
   const canSubmit = status !== "" && (hasZone || hasCoords) && !submitReport.isPending
 
   const selectedZone = useMemo(
-    () => (hasZone ? zonesQuery.data?.find((z) => z.id === zoneId) : undefined),
+    () => (hasZone ? zonesQuery.data?.items.find((z) => z.id === zoneId) : undefined),
     [zonesQuery.data, hasZone, zoneId]
   )
 
@@ -279,7 +279,7 @@ export function Report() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={NO_ZONE}>No zone — use my location instead</SelectItem>
-                {zonesQuery.data?.map((zone) => (
+                {zonesQuery.data?.items.map((zone) => (
                   <SelectItem key={zone.id} value={zone.id}>
                     {zone.name}{" "}
                     <span className="text-muted-foreground">· {zone.region}</span>

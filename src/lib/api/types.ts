@@ -44,6 +44,14 @@ export type ZoneSearchResult = {
   region: string
 }
 
+export type PaginatedZones = {
+  items: ZoneListItem[]
+  total: number
+  page: number
+  limit: number
+  pages: number
+}
+
 export type ETAResult = {
   average_duration_min: number
   elapsed_min: number

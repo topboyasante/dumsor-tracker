@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { ChevronDown, Plus, Rss, Search } from "lucide-react"
+import { ChevronDown, Loader2, Plus, Rss, Search } from "lucide-react"
 
 import { BottomNav } from "./bottom-nav"
 import { ZoneCard } from "./zone-card"
@@ -53,17 +53,22 @@ export function ZonesPage() {
     navigate(zoneId ? `/report?zone=${zoneId}` : "/report")
   }
 
+  const allZones = useMemo(
+    () => zonesQuery.data?.pages.flatMap((p) => p.items) ?? [],
+    [zonesQuery.data]
+  )
+
   const filtered = useMemo(() => {
-    const zones = zonesQuery.data ?? []
     const predicate = FILTER_PREDICATE[filter]
-    return zones
+    return allZones
       .filter((z) => predicate(z.status))
       .sort((a, b) => timestamp(b.last_report_at) - timestamp(a.last_report_at))
-  }, [zonesQuery.data, filter])
+  }, [allZones, filter])
 
+  const total = zonesQuery.data?.pages[0]?.total ?? 0
   const totalContributions = useMemo(
-    () => (zonesQuery.data ?? []).reduce((sum, z) => sum + (z.last_report_at ? 1 : 0), 0),
-    [zonesQuery.data]
+    () => allZones.reduce((sum, z) => sum + (z.last_report_at ? 1 : 0), 0),
+    [allZones]
   )
 
   return (
@@ -73,17 +78,20 @@ export function ZonesPage() {
 
         <FilterChips active={filter} onChange={setFilter} />
 
-        <StatsRow count={zonesQuery.data?.length ?? 0} contributions={totalContributions} />
+        <StatsRow count={total} contributions={totalContributions} />
 
         <ZoneFeed
           isLoading={zonesQuery.isLoading}
           isError={zonesQuery.isError}
           error={zonesQuery.error}
           zones={filtered}
-          totalCount={zonesQuery.data?.length ?? 0}
+          totalCount={allZones.length}
           filter={filter}
           onSelect={(z) => openZone(z.id)}
           onClearFilter={() => setFilter("all")}
+          hasNextPage={zonesQuery.hasNextPage}
+          isFetchingNextPage={zonesQuery.isFetchingNextPage}
+          onFetchNextPage={() => zonesQuery.fetchNextPage()}
         />
       </div>
 
@@ -137,9 +145,6 @@ function Header({ onSearchClick }: { onSearchClick: () => void }) {
       >
         <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden />
         <span className="flex-1 text-muted-foreground">Search zones by name...</span>
-        <kbd className="hidden h-5 items-center rounded border border-border bg-background px-1.5 font-mono text-[10px] font-medium text-muted-foreground sm:inline-flex">
-          ⌘K
-        </kbd>
       </button>
     </header>
   )
@@ -219,6 +224,9 @@ function ZoneFeed({
   filter,
   onSelect,
   onClearFilter,
+  hasNextPage,
+  isFetchingNextPage,
+  onFetchNextPage,
 }: {
   isLoading: boolean
   isError: boolean
@@ -228,7 +236,27 @@ function ZoneFeed({
   filter: Filter
   onSelect: (zone: ZoneListItem) => void
   onClearFilter: () => void
+  hasNextPage: boolean
+  isFetchingNextPage: boolean
+  onFetchNextPage: () => void
 }) {
+  const sentinelRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    if (!hasNextPage || isFetchingNextPage) return
+    const node = sentinelRef.current
+    if (!node) return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) onFetchNextPage()
+      },
+      { rootMargin: "200px" }
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [hasNextPage, isFetchingNextPage, onFetchNextPage])
+
   if (isLoading) {
     return (
       <div className="flex flex-col gap-3">
@@ -290,6 +318,21 @@ function ZoneFeed({
       {zones.map((zone) => (
         <ZoneCard key={zone.id} zone={zone} onSelect={onSelect} />
       ))}
+      {hasNextPage && (
+        <div
+          ref={sentinelRef}
+          className="flex items-center justify-center py-4 text-xs text-muted-foreground"
+        >
+          {isFetchingNextPage ? (
+            <span className="inline-flex items-center gap-2">
+              <Loader2 className="size-4 animate-spin" aria-hidden />
+              Loading more zones...
+            </span>
+          ) : (
+            <span className="opacity-0">Scroll for more</span>
+          )}
+        </div>
+      )}
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { MapPin, Search } from "lucide-react"
+import { MapPin } from "lucide-react"
 
 import {
   Dialog,
@@ -43,17 +43,12 @@ function SearchBody({ onSelect }: { onSelect: (zoneId: string) => void }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative px-5">
-        <Search
-          className="pointer-events-none absolute top-1/2 left-8 size-4 -translate-y-1/2 text-muted-foreground"
-          aria-hidden
-        />
+      <div className="px-5">
         <Input
           autoFocus
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Type at least 2 characters..."
-          className="pl-9"
           aria-label="Search zones"
         />
       </div>
