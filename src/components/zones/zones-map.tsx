@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useZones } from "@/lib/api"
 import type { ZoneListItem, ZoneStatus } from "@/lib/api"
 import { useGeolocation } from "@/lib/use-geolocation"
+import { useResolvedTheme } from "@/lib/use-resolved-theme"
 
 type ToneKey = "dum" | "sor" | "muted"
 
@@ -32,9 +33,15 @@ const ZONE_RADIUS_METERS = 2500
 const SCOPE_RADIUS_METERS = 4000
 const ACCRA_FALLBACK: [number, number] = [5.6037, -0.187]
 
+const TILE_URL_LIGHT =
+  "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+const TILE_URL_DARK =
+  "https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png"
+
 export function ZonesMap() {
   const zonesQuery = useZones()
   const geo = useGeolocation()
+  const theme = useResolvedTheme()
   const [selectedId, setSelectedId] = useState<string>()
   const [sheetOpen, setSheetOpen] = useState(false)
 
@@ -76,7 +83,8 @@ export function ZonesMap() {
         className="h-full w-full"
       >
         <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+          key={theme}
+          url={theme === "dark" ? TILE_URL_DARK : TILE_URL_LIGHT}
           subdomains={["a", "b", "c", "d"]}
           maxZoom={19}
         />

@@ -129,6 +129,9 @@
     @apply bg-background text-foreground;
     /* Prevent iOS rubber-band overscroll on the body so fixed bars stay put */
     overscroll-behavior-y: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
     }
   html {
     @apply font-sans;
@@ -157,4 +160,8 @@
 
 .zone-circle-blend {
   mix-blend-mode: color-burn;
+}
+
+.dark .zone-circle-blend {
+  mix-blend-mode: plus-lighter;
 }
