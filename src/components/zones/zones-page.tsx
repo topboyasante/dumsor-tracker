@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { ChevronDown, Loader2, Plus, Rss, Search } from "lucide-react"
+import { AnimatePresence } from "motion/react"
+
+import { AnimatedListItem } from "@/components/ui/animated-list"
 
 import { BottomNav } from "./bottom-nav"
 import { ZoneCard } from "./zone-card"
@@ -315,9 +318,13 @@ function ZoneFeed({
 
   return (
     <div className="flex flex-col gap-3">
-      {zones.map((zone) => (
-        <ZoneCard key={zone.id} zone={zone} onSelect={onSelect} />
-      ))}
+      <AnimatePresence>
+        {zones.map((zone, i) => (
+          <AnimatedListItem key={zone.id} delay={i * 0.05}>
+            <ZoneCard zone={zone} onSelect={onSelect} />
+          </AnimatedListItem>
+        ))}
+      </AnimatePresence>
       {hasNextPage && (
         <div
           ref={sentinelRef}

@@ -1,6 +1,8 @@
 import { Activity, Clock, MapPin, Plus, Timer, TrendingUp } from "lucide-react"
+import { AnimatePresence } from "motion/react"
 
 import { StatusBadge } from "./status-badge"
+import { AnimatedListItem } from "@/components/ui/animated-list"
 import {
   Dialog,
   DialogContent,
@@ -203,30 +205,34 @@ function FeedSection({ feed }: { feed: FeedEntry[] }) {
         <p className="text-sm text-muted-foreground">No reports in this window.</p>
       ) : (
         <ul className="flex flex-col gap-2">
-          {feed.map((entry, i) => {
-            const tone = feedTone(entry.status)
-            return (
-              <li
-                key={`${entry.status}-${entry.last_seen}-${i}`}
-                className="flex items-center justify-between gap-3 rounded-md border bg-card/50 px-3 py-2 text-sm"
-              >
-                <div className="flex min-w-0 flex-col">
-                  <span className={cn("truncate font-medium", tone.label)}>{entry.label}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {formatTime(entry.last_seen)}
-                  </span>
-                </div>
-                <span
-                  className={cn(
-                    "shrink-0 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums",
-                    tone.count
-                  )}
+          <AnimatePresence>
+            {feed.map((entry, i) => {
+              const tone = feedTone(entry.status)
+              return (
+                <AnimatedListItem
+                  key={`${entry.status}-${entry.last_seen}-${i}`}
+                  delay={i * 0.06}
                 >
-                  {entry.count}
-                </span>
-              </li>
-            )
-          })}
+                  <li className="flex items-center justify-between gap-3 rounded-md border bg-card/50 px-3 py-2 text-sm">
+                    <div className="flex min-w-0 flex-col">
+                      <span className={cn("truncate font-medium", tone.label)}>{entry.label}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {formatTime(entry.last_seen)}
+                      </span>
+                    </div>
+                    <span
+                      className={cn(
+                        "shrink-0 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums",
+                        tone.count
+                      )}
+                    >
+                      {entry.count}
+                    </span>
+                  </li>
+                </AnimatedListItem>
+              )
+            })}
+          </AnimatePresence>
         </ul>
       )}
     </div>
