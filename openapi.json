@@ -1,0 +1,826 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Dumsor Tracker API",
+        "version": "0.1.0"
+    },
+    "paths": {
+        "/api/v1/reports": {
+            "post": {
+                "tags": [
+                    "reports"
+                ],
+                "summary": "Submit Report",
+                "operationId": "submit_report_api_v1_reports_post",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReportCreate"
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ReportResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/zones/search": {
+            "get": {
+                "tags": [
+                    "zones"
+                ],
+                "summary": "Search Zones",
+                "operationId": "search_zones_api_v1_zones_search_get",
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "minLength": 2,
+                            "title": "Q"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ZoneSearchResult"
+                                    },
+                                    "title": "Response Search Zones Api V1 Zones Search Get"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/zones": {
+            "get": {
+                "tags": [
+                    "zones"
+                ],
+                "summary": "List Zones",
+                "operationId": "list_zones_api_v1_zones_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "items": {
+                                        "$ref": "#/components/schemas/ZoneListItem"
+                                    },
+                                    "type": "array",
+                                    "title": "Response List Zones Api V1 Zones Get"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/zones/{zone_id}": {
+            "get": {
+                "tags": [
+                    "zones"
+                ],
+                "summary": "Get Zone",
+                "operationId": "get_zone_api_v1_zones__zone_id__get",
+                "parameters": [
+                    {
+                        "name": "zone_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid",
+                            "title": "Zone Id"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ZoneDetailResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/overview": {
+            "get": {
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Admin Overview",
+                "operationId": "admin_overview_api_v1_admin_overview_get",
+                "parameters": [
+                    {
+                        "name": "x-admin-key",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "X-Admin-Key"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminOverview"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/zones": {
+            "get": {
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Admin List Zones",
+                "operationId": "admin_list_zones_api_v1_admin_zones_get",
+                "parameters": [
+                    {
+                        "name": "x-admin-key",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "X-Admin-Key"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AdminZoneItem"
+                                    },
+                                    "title": "Response Admin List Zones Api V1 Admin Zones Get"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/admin/zones/{zone_id}": {
+            "patch": {
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Suppress Zone",
+                "operationId": "suppress_zone_api_v1_admin_zones__zone_id__patch",
+                "parameters": [
+                    {
+                        "name": "zone_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid",
+                            "title": "Zone Id"
+                        }
+                    },
+                    {
+                        "name": "x-admin-key",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "X-Admin-Key"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ZoneSuppressRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminZoneItem"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/health": {
+            "get": {
+                "summary": "Health",
+                "operationId": "health_health_get",
+                "responses": {
+                    "200": {
+                        "description": "Successful Response",
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "AdminOverview": {
+                "properties": {
+                    "reports_today": {
+                        "type": "integer",
+                        "title": "Reports Today"
+                    },
+                    "active_zones": {
+                        "type": "integer",
+                        "title": "Active Zones"
+                    },
+                    "confirmed_out_zones": {
+                        "type": "integer",
+                        "title": "Confirmed Out Zones"
+                    },
+                    "most_active_zones": {
+                        "items": {
+                            "additionalProperties": true,
+                            "type": "object"
+                        },
+                        "type": "array",
+                        "title": "Most Active Zones"
+                    },
+                    "avg_outage_duration_min": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Avg Outage Duration Min"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "reports_today",
+                    "active_zones",
+                    "confirmed_out_zones",
+                    "most_active_zones",
+                    "avg_outage_duration_min"
+                ],
+                "title": "AdminOverview"
+            },
+            "AdminZoneItem": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "title": "Id"
+                    },
+                    "name": {
+                        "type": "string",
+                        "title": "Name"
+                    },
+                    "region": {
+                        "type": "string",
+                        "title": "Region"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "unknown",
+                            "unconfirmed",
+                            "confirmed_out",
+                            "confirmed_on",
+                            "conflicted"
+                        ],
+                        "title": "Status"
+                    },
+                    "report_count": {
+                        "type": "integer",
+                        "title": "Report Count"
+                    },
+                    "is_suppressed": {
+                        "type": "boolean",
+                        "title": "Is Suppressed"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "region",
+                    "status",
+                    "report_count",
+                    "is_suppressed"
+                ],
+                "title": "AdminZoneItem"
+            },
+            "ETAResult": {
+                "properties": {
+                    "average_duration_min": {
+                        "type": "integer",
+                        "title": "Average Duration Min"
+                    },
+                    "elapsed_min": {
+                        "type": "integer",
+                        "title": "Elapsed Min"
+                    },
+                    "remaining_min": {
+                        "type": "integer",
+                        "title": "Remaining Min"
+                    },
+                    "estimated_on_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Estimated On At"
+                    },
+                    "label": {
+                        "type": "string",
+                        "title": "Label"
+                    },
+                    "based_on_outages": {
+                        "type": "integer",
+                        "title": "Based On Outages"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "average_duration_min",
+                    "elapsed_min",
+                    "remaining_min",
+                    "estimated_on_at",
+                    "label",
+                    "based_on_outages"
+                ],
+                "title": "ETAResult"
+            },
+            "FeedEntry": {
+                "properties": {
+                    "status": {
+                        "type": "string",
+                        "title": "Status"
+                    },
+                    "count": {
+                        "type": "integer",
+                        "title": "Count"
+                    },
+                    "last_seen": {
+                        "type": "string",
+                        "format": "date-time",
+                        "title": "Last Seen"
+                    },
+                    "label": {
+                        "type": "string",
+                        "title": "Label"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "status",
+                    "count",
+                    "last_seen",
+                    "label"
+                ],
+                "title": "FeedEntry"
+            },
+            "HTTPValidationError": {
+                "properties": {
+                    "detail": {
+                        "items": {
+                            "$ref": "#/components/schemas/ValidationError"
+                        },
+                        "type": "array",
+                        "title": "Detail"
+                    }
+                },
+                "type": "object",
+                "title": "HTTPValidationError"
+            },
+            "ReportCreate": {
+                "properties": {
+                    "lat": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Lat"
+                    },
+                    "lng": {
+                        "anyOf": [
+                            {
+                                "type": "number"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Lng"
+                    },
+                    "zone_id": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "format": "uuid"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Zone Id"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "on",
+                            "out"
+                        ],
+                        "title": "Status"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "status"
+                ],
+                "title": "ReportCreate"
+            },
+            "ReportResponse": {
+                "properties": {
+                    "report_id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "title": "Report Id"
+                    },
+                    "zone": {
+                        "$ref": "#/components/schemas/ZoneStatusResponse"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "report_id",
+                    "zone"
+                ],
+                "title": "ReportResponse"
+            },
+            "ValidationError": {
+                "properties": {
+                    "loc": {
+                        "items": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "integer"
+                                }
+                            ]
+                        },
+                        "type": "array",
+                        "title": "Location"
+                    },
+                    "msg": {
+                        "type": "string",
+                        "title": "Message"
+                    },
+                    "type": {
+                        "type": "string",
+                        "title": "Error Type"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "loc",
+                    "msg",
+                    "type"
+                ],
+                "title": "ValidationError"
+            },
+            "ZoneDetailResponse": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "title": "Id"
+                    },
+                    "name": {
+                        "type": "string",
+                        "title": "Name"
+                    },
+                    "region": {
+                        "type": "string",
+                        "title": "Region"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "unknown",
+                            "unconfirmed",
+                            "confirmed_out",
+                            "confirmed_on",
+                            "conflicted"
+                        ],
+                        "title": "Status"
+                    },
+                    "label": {
+                        "type": "string",
+                        "title": "Label"
+                    },
+                    "last_report_at": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Last Report At"
+                    },
+                    "outage_started_at": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Outage Started At"
+                    },
+                    "eta": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ETAResult"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "feed": {
+                        "items": {
+                            "$ref": "#/components/schemas/FeedEntry"
+                        },
+                        "type": "array",
+                        "title": "Feed"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "region",
+                    "status",
+                    "label",
+                    "last_report_at",
+                    "outage_started_at",
+                    "eta",
+                    "feed"
+                ],
+                "title": "ZoneDetailResponse"
+            },
+            "ZoneListItem": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "title": "Id"
+                    },
+                    "name": {
+                        "type": "string",
+                        "title": "Name"
+                    },
+                    "region": {
+                        "type": "string",
+                        "title": "Region"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "unknown",
+                            "unconfirmed",
+                            "confirmed_out",
+                            "confirmed_on",
+                            "conflicted"
+                        ],
+                        "title": "Status"
+                    },
+                    "label": {
+                        "type": "string",
+                        "title": "Label"
+                    },
+                    "last_report_at": {
+                        "anyOf": [
+                            {
+                                "type": "string",
+                                "format": "date-time"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Last Report At"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "region",
+                    "status",
+                    "label",
+                    "last_report_at"
+                ],
+                "title": "ZoneListItem"
+            },
+            "ZoneSearchResult": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "title": "Id"
+                    },
+                    "name": {
+                        "type": "string",
+                        "title": "Name"
+                    },
+                    "region": {
+                        "type": "string",
+                        "title": "Region"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "region"
+                ],
+                "title": "ZoneSearchResult"
+            },
+            "ZoneStatusResponse": {
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "title": "Id"
+                    },
+                    "name": {
+                        "type": "string",
+                        "title": "Name"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "unknown",
+                            "unconfirmed",
+                            "confirmed_out",
+                            "confirmed_on",
+                            "conflicted"
+                        ],
+                        "title": "Status"
+                    },
+                    "label": {
+                        "type": "string",
+                        "title": "Label"
+                    },
+                    "report_count": {
+                        "type": "integer",
+                        "title": "Report Count"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "status",
+                    "label",
+                    "report_count"
+                ],
+                "title": "ZoneStatusResponse"
+            },
+            "ZoneSuppressRequest": {
+                "properties": {
+                    "is_suppressed": {
+                        "type": "boolean",
+                        "title": "Is Suppressed"
+                    }
+                },
+                "type": "object",
+                "required": [
+                    "is_suppressed"
+                ],
+                "title": "ZoneSuppressRequest"
+            }
+        }
+    }
+}

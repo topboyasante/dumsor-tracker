@@ -1,0 +1,223 @@
+import { Activity, Clock, MapPin, Plus, Timer, TrendingUp } from "lucide-react"
+
+import { StatusBadge } from "./status-badge"
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Separator } from "@/components/ui/separator"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Button } from "@/components/ui/button"
+import { useZone } from "@/lib/api"
+import type { ETAResult, FeedEntry } from "@/lib/api"
+
+type Props = {
+  zoneId: string | undefined
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onReport?: (zoneId: string) => void
+}
+
+export function ZoneDetailSheet({ zoneId, open, onOpenChange, onReport }: Props) {
+  const { data, isLoading, isError, error } = useZone(open ? zoneId : undefined)
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent className="w-full gap-0 overflow-y-auto sm:max-w-lg">
+        {isLoading ? (
+          <DetailSkeleton />
+        ) : isError ? (
+          <div className="p-6">
+            <Alert variant="destructive">
+              <AlertTitle>Couldn't load zone</AlertTitle>
+              <AlertDescription>
+                {error instanceof Error ? error.message : "Unknown error"}
+              </AlertDescription>
+            </Alert>
+          </div>
+        ) : data ? (
+          <>
+            <SheetHeader className="gap-2 pb-2">
+              <div className="flex items-start justify-between gap-3">
+                <SheetTitle className="text-xl leading-tight">{data.name}</SheetTitle>
+                <StatusBadge status={data.status} label={data.label} />
+              </div>
+              <SheetDescription className="flex items-center gap-1.5">
+                <MapPin className="size-3.5" aria-hidden />
+                {data.region}
+              </SheetDescription>
+            </SheetHeader>
+
+            <Separator />
+
+            <div className="flex flex-col gap-6 px-4 py-5">
+              <Stats
+                lastReportAt={data.last_report_at}
+                outageStartedAt={data.outage_started_at}
+              />
+
+              {data.eta && <ETACard eta={data.eta} />}
+
+              <FeedSection feed={data.feed} />
+            </div>
+
+            {onReport && (
+              <SheetFooter>
+                <Button onClick={() => onReport(data.id)} className="gap-1.5">
+                  <Plus className="size-4" aria-hidden />
+                  Report status for this zone
+                </Button>
+              </SheetFooter>
+            )}
+          </>
+        ) : null}
+      </SheetContent>
+    </Sheet>
+  )
+}
+
+function Stats({
+  lastReportAt,
+  outageStartedAt,
+}: {
+  lastReportAt: string | null
+  outageStartedAt: string | null
+}) {
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      <StatTile
+        icon={<Clock className="size-3.5" />}
+        label="Last report"
+        value={lastReportAt ? formatTime(lastReportAt) : "—"}
+      />
+      <StatTile
+        icon={<Activity className="size-3.5" />}
+        label="Outage started"
+        value={outageStartedAt ? formatTime(outageStartedAt) : "—"}
+      />
+    </div>
+  )
+}
+
+function StatTile({
+  icon,
+  label,
+  value,
+}: {
+  icon: React.ReactNode
+  label: string
+  value: string
+}) {
+  return (
+    <div className="flex flex-col gap-1 rounded-lg border bg-card p-3">
+      <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        {icon}
+        {label}
+      </span>
+      <span className="text-sm font-medium">{value}</span>
+    </div>
+  )
+}
+
+function ETACard({ eta }: { eta: ETAResult }) {
+  const pct = eta.average_duration_min > 0
+    ? Math.min(100, Math.round((eta.elapsed_min / eta.average_duration_min) * 100))
+    : 0
+
+  return (
+    <div className="flex flex-col gap-3 rounded-lg border bg-card p-4">
+      <div className="flex items-center justify-between gap-2">
+        <h4 className="flex items-center gap-1.5 text-sm font-medium">
+          <Timer className="size-4 text-muted-foreground" aria-hidden />
+          Estimated power on
+        </h4>
+        <span className="text-xs text-muted-foreground">
+          based on {eta.based_on_outages} outage{eta.based_on_outages === 1 ? "" : "s"}
+        </span>
+      </div>
+      <div className="flex items-baseline justify-between gap-2">
+        <span className="text-2xl font-semibold tabular-nums">{eta.label}</span>
+        <span className="text-xs text-muted-foreground">
+          {eta.remaining_min}m remaining
+        </span>
+      </div>
+      <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+        <div
+          className="h-full rounded-full bg-foreground/70 transition-[width]"
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+      <p className="text-xs text-muted-foreground tabular-nums">
+        {eta.elapsed_min}m elapsed · avg {eta.average_duration_min}m
+      </p>
+    </div>
+  )
+}
+
+function FeedSection({ feed }: { feed: FeedEntry[] }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <h4 className="flex items-center gap-1.5 text-sm font-medium">
+        <TrendingUp className="size-4 text-muted-foreground" aria-hidden />
+        Recent activity
+      </h4>
+      {feed.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No reports in this window.</p>
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {feed.map((entry, i) => (
+            <li
+              key={`${entry.status}-${entry.last_seen}-${i}`}
+              className="flex items-center justify-between gap-3 rounded-md border bg-card/50 px-3 py-2 text-sm"
+            >
+              <div className="flex min-w-0 flex-col">
+                <span className="truncate font-medium">{entry.label}</span>
+                <span className="text-xs text-muted-foreground">
+                  {formatTime(entry.last_seen)}
+                </span>
+              </div>
+              <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-medium tabular-nums">
+                {entry.count}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+function DetailSkeleton() {
+  return (
+    <div className="flex flex-col gap-6 p-6">
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-6 w-2/3" />
+        <Skeleton className="h-4 w-1/3" />
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <Skeleton className="h-16" />
+        <Skeleton className="h-16" />
+      </div>
+      <Skeleton className="h-32" />
+      <div className="flex flex-col gap-2">
+        <Skeleton className="h-10" />
+        <Skeleton className="h-10" />
+      </div>
+    </div>
+  )
+}
+
+function formatTime(iso: string): string {
+  const d = new Date(iso)
+  return d.toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  })
+}

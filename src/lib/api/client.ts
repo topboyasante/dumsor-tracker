@@ -1,0 +1,56 @@
+import type { HTTPValidationError } from "./types"
+
+const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000"
+
+export class ApiError extends Error {
+  status: number
+  detail?: HTTPValidationError["detail"]
+
+  constructor(status: number, message: string, detail?: HTTPValidationError["detail"]) {
+    super(message)
+    this.name = "ApiError"
+    this.status = status
+    this.detail = detail
+  }
+}
+
+type RequestOptions = {
+  method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE"
+  query?: Record<string, string | number | boolean | undefined>
+  body?: unknown
+  signal?: AbortSignal
+}
+
+function buildUrl(path: string, query?: RequestOptions["query"]): string {
+  const url = new URL(path, BASE_URL)
+  if (query) {
+    for (const [key, value] of Object.entries(query)) {
+      if (value !== undefined) url.searchParams.set(key, String(value))
+    }
+  }
+  return url.toString()
+}
+
+export async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const { method = "GET", query, body, signal } = options
+
+  const response = await fetch(buildUrl(path, query), {
+    method,
+    signal,
+    headers: body ? { "Content-Type": "application/json" } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  })
+
+  if (!response.ok) {
+    let detail: HTTPValidationError["detail"]
+    try {
+      const errBody = (await response.json()) as HTTPValidationError
+      detail = errBody.detail
+    } catch {
+      // non-JSON error body; leave detail undefined
+    }
+    throw new ApiError(response.status, `Request failed: ${response.status}`, detail)
+  }
+
+  return response.json() as Promise<T>
+}

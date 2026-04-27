@@ -1,0 +1,81 @@
+export type ZoneStatus =
+  | "unknown"
+  | "unconfirmed"
+  | "confirmed_out"
+  | "confirmed_on"
+  | "conflicted"
+
+export type ReportStatus = "on" | "out"
+
+export type ReportCreate = {
+  status: ReportStatus
+  lat?: number | null
+  lng?: number | null
+  zone_id?: string | null
+}
+
+export type ZoneStatusResponse = {
+  id: string
+  name: string
+  status: ZoneStatus
+  label: string
+  report_count: number
+}
+
+export type ReportResponse = {
+  report_id: string
+  zone: ZoneStatusResponse
+}
+
+export type ZoneListItem = {
+  id: string
+  name: string
+  region: string
+  status: ZoneStatus
+  label: string
+  last_report_at: string | null
+}
+
+export type ZoneSearchResult = {
+  id: string
+  name: string
+  region: string
+}
+
+export type ETAResult = {
+  average_duration_min: number
+  elapsed_min: number
+  remaining_min: number
+  estimated_on_at: string
+  label: string
+  based_on_outages: number
+}
+
+export type FeedEntry = {
+  status: string
+  count: number
+  last_seen: string
+  label: string
+}
+
+export type ZoneDetailResponse = {
+  id: string
+  name: string
+  region: string
+  status: ZoneStatus
+  label: string
+  last_report_at: string | null
+  outage_started_at: string | null
+  eta: ETAResult | null
+  feed: FeedEntry[]
+}
+
+export type ValidationError = {
+  loc: (string | number)[]
+  msg: string
+  type: string
+}
+
+export type HTTPValidationError = {
+  detail?: ValidationError[]
+}
