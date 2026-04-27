@@ -1,16 +1,52 @@
-import { ChevronRight, Clock, MapPin } from "lucide-react"
+import { MapPin } from "lucide-react"
 
-import { StatusBadge } from "./status-badge"
-import { Card } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
-import type { ZoneListItem } from "@/lib/api"
+import type { ZoneListItem, ZoneStatus } from "@/lib/api"
+
+const SEVERITY: Record<
+  ZoneStatus,
+  { label: string; tone: string; dot: string }
+> = {
+  confirmed_out: {
+    label: "High dumsor area",
+    tone: "text-red-600 dark:text-red-400",
+    dot: "bg-red-500",
+  },
+  conflicted: {
+    label: "Mixed signals",
+    tone: "text-orange-600 dark:text-orange-400",
+    dot: "bg-orange-500",
+  },
+  unconfirmed: {
+    label: "Possible dumsor",
+    tone: "text-amber-600 dark:text-amber-400",
+    dot: "bg-amber-500",
+  },
+  confirmed_on: {
+    label: "Power restored",
+    tone: "text-emerald-600 dark:text-emerald-500",
+    dot: "bg-emerald-500",
+  },
+  unknown: {
+    label: "No reports",
+    tone: "text-muted-foreground",
+    dot: "bg-muted-foreground",
+  },
+}
+
+const STATUS_BLURB: Record<ZoneStatus, string> = {
+  confirmed_out: "Multiple reports of an active outage in this area.",
+  conflicted: "Conflicting reports — community is still figuring it out.",
+  unconfirmed: "One report received, awaiting confirmation.",
+  confirmed_on: "Power has been restored according to the latest reports.",
+  unknown: "No recent activity. Be the first to report.",
+}
 
 function formatRelative(iso: string | null): string {
-  if (!iso) return "No reports yet"
-  const then = new Date(iso).getTime()
-  const diffSec = Math.max(0, Math.floor((Date.now() - then) / 1000))
+  if (!iso) return "no reports yet"
+  const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000))
   if (diffSec < 60) return `${diffSec}s ago`
-  if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`
+  if (diffSec < 3600) return `${Math.floor(diffSec / 60)} mins ago`
   if (diffSec < 86_400) return `${Math.floor(diffSec / 3600)}h ago`
   return `${Math.floor(diffSec / 86_400)}d ago`
 }
@@ -21,8 +57,11 @@ type Props = {
 }
 
 export function ZoneCard({ zone, onSelect }: Props) {
+  const severity = SEVERITY[zone.status]
+  const blurb = STATUS_BLURB[zone.status]
+
   return (
-    <Card
+    <article
       role="button"
       tabIndex={0}
       onClick={() => onSelect(zone)}
@@ -33,29 +72,58 @@ export function ZoneCard({ zone, onSelect }: Props) {
         }
       }}
       className={cn(
-        "group cursor-pointer gap-2 p-4 transition-all",
-        "hover:border-foreground/20 hover:shadow-sm",
+        "group flex w-full cursor-pointer flex-col gap-4 rounded-xl border bg-card p-4",
+        "transition-colors hover:border-foreground/20 hover:bg-card/80",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       )}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <h3 className="truncate font-medium leading-tight">{zone.name}</h3>
-          <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground">
-            <MapPin className="size-3 shrink-0" aria-hidden />
-            {zone.region}
-          </p>
+      <header className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2">
+          <PingAvatar dotClass={severity.dot} />
+          <span className="truncate text-xs font-black uppercase tracking-wider text-muted-foreground">
+            {zone.name}
+          </span>
         </div>
-        <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+        <time className="shrink-0 text-xs font-medium text-muted-foreground tabular-nums">
+          {formatRelative(zone.last_report_at)}
+        </time>
+      </header>
+
+      <div className="flex flex-col gap-1">
+        <h3 className="font-serif text-lg leading-tight tracking-tight text-foreground">
+          {zone.label}
+        </h3>
+        <p className="text-sm leading-snug text-muted-foreground">{blurb}</p>
       </div>
 
-      <div className="flex items-center justify-between gap-2 pt-1">
-        <StatusBadge status={zone.status} label={zone.label} />
-        <span className="flex items-center gap-1 text-xs text-muted-foreground">
-          <Clock className="size-3" aria-hidden />
-          {formatRelative(zone.last_report_at)}
+      <footer className="flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wider text-muted-foreground">
+          <MapPin className="size-3" aria-hidden />
+          {zone.region}
         </span>
-      </div>
-    </Card>
+        <span
+          className={cn(
+            "inline-flex items-center gap-1.5 text-[11px] font-medium tracking-wide",
+            severity.tone
+          )}
+        >
+          <span className={cn("size-1.5 rounded-full", severity.dot)} aria-hidden />
+          {severity.label}
+        </span>
+      </footer>
+    </article>
+  )
+}
+
+function PingAvatar({ dotClass }: { dotClass: string }) {
+  return (
+    <span
+      className="relative inline-flex size-5 items-center justify-center rounded-full"
+      aria-hidden
+    >
+      <span className={cn("absolute inset-0 rounded-full opacity-10", dotClass)} />
+      <span className={cn("absolute inset-1 rounded-full opacity-25", dotClass)} />
+      <span className={cn("size-1.5 rounded-full", dotClass)} />
+    </span>
   )
 }

@@ -2,13 +2,13 @@ import { Activity, Clock, MapPin, Plus, Timer, TrendingUp } from "lucide-react"
 
 import { StatusBadge } from "./status-badge"
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet"
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Separator } from "@/components/ui/separator"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -23,12 +23,12 @@ type Props = {
   onReport?: (zoneId: string) => void
 }
 
-export function ZoneDetailSheet({ zoneId, open, onOpenChange, onReport }: Props) {
+export function ZoneDetailDialog({ zoneId, open, onOpenChange, onReport }: Props) {
   const { data, isLoading, isError, error } = useZone(open ? zoneId : undefined)
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full gap-0 overflow-y-auto sm:max-w-lg">
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[85vh] overflow-y-auto p-0 sm:max-w-lg">
         {isLoading ? (
           <DetailSkeleton />
         ) : isError ? (
@@ -42,20 +42,20 @@ export function ZoneDetailSheet({ zoneId, open, onOpenChange, onReport }: Props)
           </div>
         ) : data ? (
           <>
-            <SheetHeader className="gap-2 pb-2">
-              <div className="flex items-start justify-between gap-3">
-                <SheetTitle className="text-xl leading-tight">{data.name}</SheetTitle>
+            <DialogHeader className="gap-2 px-6 pt-6 pb-3">
+              <div className="flex items-start justify-between gap-3 pr-8">
+                <DialogTitle className="text-xl leading-tight">{data.name}</DialogTitle>
                 <StatusBadge status={data.status} label={data.label} />
               </div>
-              <SheetDescription className="flex items-center gap-1.5">
+              <DialogDescription className="flex items-center gap-1.5">
                 <MapPin className="size-3.5" aria-hidden />
                 {data.region}
-              </SheetDescription>
-            </SheetHeader>
+              </DialogDescription>
+            </DialogHeader>
 
             <Separator />
 
-            <div className="flex flex-col gap-6 px-4 py-5">
+            <div className="flex flex-col gap-6 px-6 py-5">
               <Stats
                 lastReportAt={data.last_report_at}
                 outageStartedAt={data.outage_started_at}
@@ -67,17 +67,17 @@ export function ZoneDetailSheet({ zoneId, open, onOpenChange, onReport }: Props)
             </div>
 
             {onReport && (
-              <SheetFooter>
+              <DialogFooter className="px-6 pb-6">
                 <Button onClick={() => onReport(data.id)} className="gap-1.5">
                   <Plus className="size-4" aria-hidden />
                   Report status for this zone
                 </Button>
-              </SheetFooter>
+              </DialogFooter>
             )}
           </>
         ) : null}
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   )
 }
 

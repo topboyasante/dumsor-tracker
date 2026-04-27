@@ -1,145 +1,230 @@
 import { useMemo, useState } from "react"
-import { Plus, Search, Zap } from "lucide-react"
+import { useNavigate } from "react-router-dom"
+import { ChevronDown, Plus, Rss } from "lucide-react"
 
-import { ReportDialog } from "./report-dialog"
+import { BottomNav } from "./bottom-nav"
 import { ZoneCard } from "./zone-card"
-import { ZoneDetailSheet } from "./zone-detail-sheet"
-import { StatusBadge } from "./status-badge"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { ZoneDetailDialog } from "./zone-detail-dialog"
+import { ZoneSearchDialog } from "./zone-search-dialog"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   Empty,
-  EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Card } from "@/components/ui/card"
-import { useDebouncedValue } from "@/lib/use-debounced-value"
-import { useZoneSearch, useZones } from "@/lib/api"
-import type { ZoneListItem, ZoneSearchResult } from "@/lib/api"
+import { cn } from "@/lib/utils"
+import { useZones } from "@/lib/api"
+import type { ZoneListItem, ZoneStatus } from "@/lib/api"
+
+type Filter = "all" | "out" | "on" | "unconfirmed"
+
+const FILTERS: { id: Filter; label: string }[] = [
+  { id: "all", label: "All zones" },
+  { id: "out", label: "Power out" },
+  { id: "unconfirmed", label: "Unconfirmed" },
+  { id: "on", label: "Power restored" },
+]
+
+const FILTER_PREDICATE: Record<Filter, (s: ZoneStatus) => boolean> = {
+  all: () => true,
+  out: (s) => s === "confirmed_out" || s === "conflicted",
+  on: (s) => s === "confirmed_on",
+  unconfirmed: (s) => s === "unconfirmed",
+}
 
 export function ZonesPage() {
-  const [query, setQuery] = useState("")
-  const debouncedQuery = useDebouncedValue(query.trim(), 300)
-  const isSearching = debouncedQuery.length >= 2
-
+  const navigate = useNavigate()
   const zonesQuery = useZones()
-  const searchQuery = useZoneSearch(debouncedQuery)
 
+  const [filter, setFilter] = useState<Filter>("all")
   const [selectedZoneId, setSelectedZoneId] = useState<string | undefined>()
   const [sheetOpen, setSheetOpen] = useState(false)
-  const [reportOpen, setReportOpen] = useState(false)
-  const [reportZoneId, setReportZoneId] = useState<string | undefined>()
+  const [searchOpen, setSearchOpen] = useState(false)
 
   const openZone = (id: string) => {
     setSelectedZoneId(id)
     setSheetOpen(true)
   }
 
-  const openReport = (zoneId?: string) => {
-    setReportZoneId(zoneId)
-    setReportOpen(true)
+  const goToReport = (zoneId?: string) => {
+    navigate(zoneId ? `/report?zone=${zoneId}` : "/report")
   }
 
-  const summary = useMemo(() => buildSummary(zonesQuery.data ?? []), [zonesQuery.data])
+  const filtered = useMemo(() => {
+    const zones = zonesQuery.data ?? []
+    const predicate = FILTER_PREDICATE[filter]
+    return zones
+      .filter((z) => predicate(z.status))
+      .sort((a, b) => relevanceScore(b) - relevanceScore(a))
+  }, [zonesQuery.data, filter])
+
+  const totalContributions = useMemo(
+    () => (zonesQuery.data ?? []).reduce((sum, z) => sum + (z.last_report_at ? 1 : 0), 0),
+    [zonesQuery.data]
+  )
 
   return (
-    <div className="mx-auto flex min-h-svh w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12">
-      <header className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <div className="flex size-9 items-center justify-center rounded-lg bg-foreground text-background">
-              <Zap className="size-5" aria-hidden />
-            </div>
-            <div>
-              <h1 className="text-xl font-semibold leading-tight">Dumsor Tracker</h1>
-              <p className="text-sm text-muted-foreground">Live power outage reports</p>
-            </div>
-          </div>
-          <Button onClick={() => openReport()} className="gap-1.5">
-            <Plus className="size-4" aria-hidden />
-            Report
-          </Button>
-        </div>
-        {!zonesQuery.isLoading && zonesQuery.data && zonesQuery.data.length > 0 && (
-          <SummaryStrip summary={summary} />
-        )}
-      </header>
+    <div className="relative min-h-svh bg-background pb-32">
+      <div className="mx-auto flex w-full max-w-md flex-col gap-6 px-5 pt-12">
+        <Header onChangeLocation={() => setSearchOpen(true)} />
 
-      <div className="relative">
-        <Search
-          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-          aria-hidden
-        />
-        <Input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search zones by name..."
-          className="pl-9"
-          aria-label="Search zones"
-        />
-      </div>
+        <FilterChips active={filter} onChange={setFilter} />
 
-      {isSearching ? (
-        <SearchResults
-          query={debouncedQuery}
-          isLoading={searchQuery.isLoading}
-          isError={searchQuery.isError}
-          error={searchQuery.error}
-          results={searchQuery.data ?? []}
-          onSelect={(z) => openZone(z.id)}
-        />
-      ) : (
-        <ZoneList
+        <StatsRow count={zonesQuery.data?.length ?? 0} contributions={totalContributions} />
+
+        <ZoneFeed
           isLoading={zonesQuery.isLoading}
           isError={zonesQuery.isError}
           error={zonesQuery.error}
-          zones={zonesQuery.data ?? []}
+          zones={filtered}
+          totalCount={zonesQuery.data?.length ?? 0}
+          filter={filter}
           onSelect={(z) => openZone(z.id)}
+          onClearFilter={() => setFilter("all")}
         />
-      )}
+      </div>
 
-      <ZoneDetailSheet
+      <FloatingActionButton onClick={() => goToReport()} />
+      <BottomNav />
+
+      <ZoneDetailDialog
         zoneId={selectedZoneId}
         open={sheetOpen}
         onOpenChange={setSheetOpen}
         onReport={(id) => {
           setSheetOpen(false)
-          openReport(id)
+          goToReport(id)
         }}
       />
 
-      <ReportDialog
-        open={reportOpen}
-        onOpenChange={setReportOpen}
-        defaultZoneId={reportZoneId}
+      <ZoneSearchDialog
+        open={searchOpen}
+        onOpenChange={setSearchOpen}
+        onSelect={(id) => {
+          setSearchOpen(false)
+          openZone(id)
+        }}
       />
     </div>
   )
 }
 
-function ZoneList({
+function Header({ onChangeLocation }: { onChangeLocation: () => void }) {
+  return (
+    <header className="flex flex-col items-start gap-2">
+      <div className="flex items-center gap-2">
+        <span className="relative inline-flex size-8 items-center justify-center" aria-hidden>
+          <span className="absolute inset-0 rounded-full bg-brand/10" />
+          <span className="absolute inset-1.5 rounded-full bg-brand/20" />
+          <span className="size-1.5 rounded-full bg-brand" />
+        </span>
+        <h1 className="font-serif text-[34px] leading-8 tracking-tight text-foreground">
+          Odumsor
+        </h1>
+      </div>
+      <button
+        type="button"
+        onClick={onChangeLocation}
+        className="border-b border-brand pb-0.5 text-sm font-medium text-brand transition-colors hover:text-brand-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+      >
+        Search zones
+      </button>
+    </header>
+  )
+}
+
+function FilterChips({
+  active,
+  onChange,
+}: {
+  active: Filter
+  onChange: (f: Filter) => void
+}) {
+  return (
+    <div className="-mx-5 overflow-x-auto px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex w-max items-start gap-1.5">
+        {FILTERS.map((chip) => {
+          const selected = chip.id === active
+          return (
+            <button
+              key={chip.id}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => onChange(chip.id)}
+              className={cn(
+                "inline-flex items-center justify-center whitespace-nowrap rounded-full px-4 py-2.5 text-base transition-colors",
+                selected
+                  ? "border-2 border-brand-muted bg-brand font-serif text-brand-foreground"
+                  : "border border-border bg-muted/40 font-serif font-light text-foreground hover:bg-muted"
+              )}
+            >
+              {chip.label}
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+function StatsRow({
+  count,
+  contributions,
+}: {
+  count: number
+  contributions: number
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="text-sm font-medium text-muted-foreground tabular-nums">
+        {formatCount(contributions)} contribution{contributions === 1 ? "" : "s"}
+      </span>
+      <span className="h-px flex-1 bg-border" aria-hidden />
+      <button
+        type="button"
+        className="inline-flex items-center gap-1 text-sm font-medium text-foreground/80 hover:text-foreground"
+        aria-label="Sort by recency"
+      >
+        Recently active
+        <ChevronDown className="size-4" aria-hidden />
+      </button>
+      <span className="sr-only">Showing {count} zones</span>
+    </div>
+  )
+}
+
+function formatCount(n: number): string {
+  if (n >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, "")}K`
+  return String(n)
+}
+
+function ZoneFeed({
   isLoading,
   isError,
   error,
   zones,
+  totalCount,
+  filter,
   onSelect,
+  onClearFilter,
 }: {
   isLoading: boolean
   isError: boolean
   error: unknown
   zones: ZoneListItem[]
+  totalCount: number
+  filter: Filter
   onSelect: (zone: ZoneListItem) => void
+  onClearFilter: () => void
 }) {
   if (isLoading) {
     return (
-      <div className="grid gap-3 sm:grid-cols-2">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <Skeleton key={i} className="h-[88px] rounded-xl" />
+      <div className="flex flex-col gap-3">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <Skeleton key={i} className="h-[148px] rounded-xl" />
         ))}
       </div>
     )
@@ -156,12 +241,12 @@ function ZoneList({
     )
   }
 
-  if (zones.length === 0) {
+  if (totalCount === 0) {
     return (
       <Empty>
         <EmptyHeader>
           <EmptyMedia variant="icon">
-            <Zap />
+            <Rss />
           </EmptyMedia>
           <EmptyTitle>No zones yet</EmptyTitle>
           <EmptyDescription>
@@ -172,8 +257,27 @@ function ZoneList({
     )
   }
 
+  if (zones.length === 0) {
+    return (
+      <Empty>
+        <EmptyHeader>
+          <EmptyTitle>Nothing matches "{FILTERS.find((f) => f.id === filter)?.label}"</EmptyTitle>
+          <EmptyDescription>
+            <button
+              type="button"
+              onClick={onClearFilter}
+              className="text-brand underline-offset-4 hover:underline"
+            >
+              Clear filter
+            </button>
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+    )
+  }
+
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="flex flex-col gap-3">
       {zones.map((zone) => (
         <ZoneCard key={zone.id} zone={zone} onSelect={onSelect} />
       ))}
@@ -181,116 +285,33 @@ function ZoneList({
   )
 }
 
-function SearchResults({
-  query,
-  isLoading,
-  isError,
-  error,
-  results,
-  onSelect,
-}: {
-  query: string
-  isLoading: boolean
-  isError: boolean
-  error: unknown
-  results: ZoneSearchResult[]
-  onSelect: (zone: ZoneSearchResult) => void
-}) {
-  if (isLoading) {
-    return (
-      <div className="flex flex-col gap-2">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-12 rounded-lg" />
-        ))}
-      </div>
-    )
-  }
-
-  if (isError) {
-    return (
-      <Alert variant="destructive">
-        <AlertTitle>Search failed</AlertTitle>
-        <AlertDescription>
-          {error instanceof Error ? error.message : "Unknown error"}
-        </AlertDescription>
-      </Alert>
-    )
-  }
-
-  if (results.length === 0) {
-    return (
-      <Empty>
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <Search />
-          </EmptyMedia>
-          <EmptyTitle>No matches</EmptyTitle>
-          <EmptyDescription>
-            Nothing found for "{query}". Try a different name.
-          </EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent />
-      </Empty>
-    )
-  }
-
+function FloatingActionButton({ onClick }: { onClick: () => void }) {
   return (
-    <ul className="flex flex-col gap-2">
-      {results.map((zone) => (
-        <li key={zone.id}>
-          <Card
-            role="button"
-            tabIndex={0}
-            onClick={() => onSelect(zone)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault()
-                onSelect(zone)
-              }
-            }}
-            className="cursor-pointer flex-row items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <div className="min-w-0">
-              <div className="truncate font-medium">{zone.name}</div>
-              <div className="truncate text-xs text-muted-foreground">{zone.region}</div>
-            </div>
-          </Card>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-type Summary = {
-  total: number
-  out: number
-  on: number
-  unconfirmed: number
-}
-
-function buildSummary(zones: ZoneListItem[]): Summary {
-  return zones.reduce<Summary>(
-    (acc, z) => {
-      acc.total += 1
-      if (z.status === "confirmed_out") acc.out += 1
-      else if (z.status === "confirmed_on") acc.on += 1
-      else if (z.status === "unconfirmed" || z.status === "conflicted") acc.unconfirmed += 1
-      return acc
-    },
-    { total: 0, out: 0, on: 0, unconfirmed: 0 }
-  )
-}
-
-function SummaryStrip({ summary }: { summary: Summary }) {
-  return (
-    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-      <span className="tabular-nums">{summary.total} zones tracked</span>
-      <span aria-hidden>·</span>
-      <StatusBadge status="confirmed_out" label={`${summary.out} out`} />
-      <StatusBadge status="confirmed_on" label={`${summary.on} on`} />
-      {summary.unconfirmed > 0 && (
-        <StatusBadge status="unconfirmed" label={`${summary.unconfirmed} unconfirmed`} />
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="Submit a new report"
+      className={cn(
+        "fixed right-6 bottom-24 z-20 inline-flex size-14 items-center justify-center rounded-full",
+        "border-[3px] border-brand-muted bg-brand text-brand-foreground shadow-lg",
+        "transition-all hover:scale-105 hover:bg-brand-hover",
+        "focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
       )}
-    </div>
+    >
+      <Plus className="size-7" aria-hidden />
+    </button>
   )
+}
+
+function relevanceScore(zone: ZoneListItem): number {
+  const recency = zone.last_report_at ? new Date(zone.last_report_at).getTime() : 0
+  const severity =
+    zone.status === "confirmed_out"
+      ? 3
+      : zone.status === "conflicted"
+        ? 2
+        : zone.status === "unconfirmed"
+          ? 1
+          : 0
+  return recency + severity * 1_000_000
 }

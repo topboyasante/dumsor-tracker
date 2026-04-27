@@ -34,6 +34,8 @@ export type ZoneListItem = {
   status: ZoneStatus
   label: string
   last_report_at: string | null
+  lat?: number | null
+  lng?: number | null
 }
 
 export type ZoneSearchResult = {
@@ -68,6 +70,8 @@ export type ZoneDetailResponse = {
   outage_started_at: string | null
   eta: ETAResult | null
   feed: FeedEntry[]
+  lat?: number | null
+  lng?: number | null
 }
 
 export type ValidationError = {
