@@ -1,6 +1,8 @@
 import { Activity, Clock, MapPin, Plus, Power, Timer, TrendingUp } from "lucide-react"
+import { AnimatePresence } from "motion/react"
 
 import { StatusBadge } from "./status-badge"
+import { AnimatedListItem } from "@/components/ui/animated-list"
 import {
   Dialog,
   DialogContent,
@@ -43,19 +45,17 @@ export function ZoneDetailDialog({ zoneId, open, onOpenChange, onReport }: Props
           </div>
         ) : data ? (
           <>
-            <DialogHeader className="gap-2 px-5 pt-6 pb-3 sm:px-6">
-              <DialogTitle className="pr-10 text-lg leading-tight break-words sm:text-xl">
-                {data.name}
-              </DialogTitle>
-              <DialogDescription className="flex items-center gap-1.5">
-                <MapPin className="size-3.5 shrink-0" aria-hidden />
-                <span className="truncate">{data.region}</span>
-              </DialogDescription>
-              <StatusBadge
-                status={data.status}
-                label={data.label}
-                className="self-start"
-              />
+            <DialogHeader className="gap-2 px-5 sm:px-6 pt-6 pb-3">
+              <div className="pr-12">
+                <DialogTitle className="text-xl leading-tight">{data.name}</DialogTitle>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusBadge status={data.status} label={data.label} />
+                <DialogDescription className="flex items-center gap-1.5">
+                  <MapPin className="size-3.5" aria-hidden />
+                  {data.region}
+                </DialogDescription>
+              </div>
             </DialogHeader>
 
             <Separator />
@@ -236,30 +236,34 @@ function FeedSection({ feed }: { feed: FeedEntry[] }) {
         <p className="text-sm text-muted-foreground">No reports in this window.</p>
       ) : (
         <ul className="flex flex-col gap-2">
-          {feed.map((entry, i) => {
-            const tone = feedTone(entry.status)
-            return (
-              <li
-                key={`${entry.status}-${entry.last_seen}-${i}`}
-                className="flex items-center justify-between gap-3 rounded-md border bg-card/50 px-3 py-2 text-sm"
-              >
-                <div className="flex min-w-0 flex-col">
-                  <span className={cn("truncate font-medium", tone.label)}>{entry.label}</span>
-                  <span className="text-xs text-muted-foreground">
-                    {formatTime(entry.last_seen)}
-                  </span>
-                </div>
-                <span
-                  className={cn(
-                    "shrink-0 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums",
-                    tone.count
-                  )}
+          <AnimatePresence>
+            {feed.map((entry, i) => {
+              const tone = feedTone(entry.status)
+              return (
+                <AnimatedListItem
+                  key={`${entry.status}-${entry.last_seen}-${i}`}
+                  delay={i * 0.06}
                 >
-                  {entry.count}
-                </span>
-              </li>
-            )
-          })}
+                  <li className="flex items-center justify-between gap-3 rounded-md border bg-card/50 px-3 py-2 text-sm">
+                    <div className="flex min-w-0 flex-col">
+                      <span className={cn("truncate font-medium", tone.label)}>{entry.label}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {formatTime(entry.last_seen)}
+                      </span>
+                    </div>
+                    <span
+                      className={cn(
+                        "shrink-0 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums",
+                        tone.count
+                      )}
+                    >
+                      {entry.count}
+                    </span>
+                  </li>
+                </AnimatedListItem>
+              )
+            })}
+          </AnimatePresence>
         </ul>
       )}
     </div>

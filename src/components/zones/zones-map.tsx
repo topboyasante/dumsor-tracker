@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { Circle, CircleMarker, MapContainer, TileLayer, useMap } from "react-leaflet"
 import { LatLngBounds } from "leaflet"
@@ -22,6 +22,7 @@ const STATUS_TONE: Record<ZoneStatus, ToneKey> = {
   unknown: "muted",
 }
 
+
 const TONE_STYLE: Record<ToneKey, { color: string; fillOpacity: number; weight: number }> = {
   dum: { color: "#F50000", fillOpacity: 1, weight: 0 },
   sor: { color: "#22C55E", fillOpacity: 1, weight: 0 },
@@ -39,7 +40,11 @@ const TILE_URL_LIGHT =
 const TILE_URL_DARK =
   "https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png"
 
-export function ZonesMap() {
+type Props = {
+  flyTarget?: { lat: number; lng: number } | null
+}
+
+export function ZonesMap({ flyTarget }: Props = {}) {
   const navigate = useNavigate()
   const zonesQuery = useZones()
   const geo = useGeolocation()
@@ -91,6 +96,7 @@ export function ZonesMap() {
           maxZoom={19}
         />
         <FitToBounds bounds={bounds} />
+        {flyTarget && <FlyToZone lat={flyTarget.lat} lng={flyTarget.lng} />}
         {zones.map((zone) => (
           <ZoneCircle
             key={zone.id}
@@ -157,6 +163,17 @@ function FitToBounds({ bounds }: { bounds: LatLngBounds }) {
 
   return null
 }
+
+function FlyToZone({ lat, lng }: { lat: number; lng: number }) {
+  const map = useMap()
+
+  useEffect(() => {
+    map.flyTo([lat, lng], 14, { duration: 0.8 })
+  }, [lat, lng, map])
+
+  return null
+}
+
 
 function hasCoords(zone: ZoneListItem): zone is LocatedZone {
   return typeof zone.lat === "number" && typeof zone.lng === "number"
