@@ -94,12 +94,12 @@ function Stats({
       <StatTile
         icon={<Clock className="size-3.5" />}
         label="Last report"
-        value={lastReportAt ? formatTime(lastReportAt) : "—"}
+        value={lastReportAt ? formatTime(lastReportAt) : ","}
       />
       <StatTile
         icon={<Activity className="size-3.5" />}
         label="Outage started"
-        value={outageStartedAt ? formatTime(outageStartedAt) : "—"}
+        value={outageStartedAt ? formatTime(outageStartedAt) : ","}
       />
     </div>
   )
