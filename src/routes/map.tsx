@@ -10,19 +10,6 @@ export function MapRoute() {
 
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-56"
-        style={{
-          background:
-            "linear-gradient(180deg, var(--color-background) 41%, color-mix(in srgb, var(--color-background) 0%, transparent) 100%)",
-        }}
-      />
-
-      <h1 className="absolute top-[max(env(safe-area-inset-top),3.25rem)] left-5 z-20 max-w-[calc(100%-2.5rem)] font-serif text-[34px] leading-10 tracking-tight text-foreground">
-        See in real-time where dumsor is happening
-      </h1>
-
-      <div
-        aria-hidden
         className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+3.5rem)] z-10 h-40"
         style={{
           background:

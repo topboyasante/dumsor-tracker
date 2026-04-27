@@ -10,27 +10,26 @@ import { useZones } from "@/lib/api"
 import type { ZoneListItem, ZoneStatus } from "@/lib/api"
 import { useGeolocation } from "@/lib/use-geolocation"
 
-type ToneKey = "out" | "warn" | "on" | "muted"
+type ToneKey = "dum" | "sor" | "muted"
 
 const STATUS_TONE: Record<ZoneStatus, ToneKey> = {
-  confirmed_out: "out",
-  conflicted: "out",
-  unconfirmed: "warn",
-  confirmed_on: "on",
+  confirmed_out: "dum",
+  conflicted: "dum",
+  confirmed_on: "sor",
+  unconfirmed: "muted",
   unknown: "muted",
 }
 
 const TONE_STYLE: Record<ToneKey, { color: string; fillOpacity: number; weight: number }> = {
-  out: { color: "#FF0000", fillOpacity: 1, weight: 0 },
-  warn: { color: "#F0F300", fillOpacity: 1, weight: 0 },
-  on: { color: "#ADFF00", fillOpacity: 1, weight: 0 },
+  dum: { color: "#F50000", fillOpacity: 1, weight: 0 },
+  sor: { color: "#F0F300", fillOpacity: 1, weight: 0 },
   muted: { color: "#94a3b8", fillOpacity: 0.3, weight: 0 },
 }
 
 type LocatedZone = ZoneListItem & { lat: number; lng: number }
 
-const ZONE_RADIUS_METERS = 1750
-const SCOPE_RADIUS_METERS = 3000
+const ZONE_RADIUS_METERS = 2500
+const SCOPE_RADIUS_METERS = 4000
 const ACCRA_FALLBACK: [number, number] = [5.6037, -0.187]
 
 export function ZonesMap() {

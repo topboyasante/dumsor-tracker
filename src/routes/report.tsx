@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { Loader2, MapPin, Power, PowerOff, Target, X } from "lucide-react"
-import { toast } from "sonner"
+import { sileo } from "sileo"
 
 import {
   AlertDialog,
@@ -157,7 +157,8 @@ export function Report() {
       },
       {
         onSuccess: (data) => {
-          toast.success("Update posted", {
+          sileo.success({
+            title: "Update posted",
             description: `${data.zone.name} marked as ${data.zone.label.toLowerCase()}.`,
           })
           closeAndGoHome()
@@ -169,7 +170,7 @@ export function Report() {
               : err instanceof Error
                 ? err.message
                 : "Something went wrong"
-          toast.error("Couldn't post your update", { description: msg })
+          sileo.error({ title: "Couldn't post your update", description: msg })
         },
       }
     )
@@ -278,7 +279,7 @@ export function Report() {
                 <SelectValue placeholder="Pick a zone" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={NO_ZONE}>No zone — use my location instead</SelectItem>
+                <SelectItem value={NO_ZONE}>No zone, use my location instead</SelectItem>
                 {zonesQuery.data?.items.map((zone) => (
                   <SelectItem key={zone.id} value={zone.id}>
                     {zone.name}{" "}
@@ -383,8 +384,8 @@ export function Report() {
           <AlertDialogHeader>
             <AlertDialogTitle className="font-serif text-2xl font-normal tracking-tight">
               {conflict?.direction === "on"
-                ? "Hold on — others say there's light"
-                : "Hold on — others say it's out"}
+                ? "Hold on, others say there's light"
+                : "Hold on, others say it's out"}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {conflict ? (

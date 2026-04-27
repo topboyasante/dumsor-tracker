@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Separator } from "@/components/ui/separator"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 import { useZone } from "@/lib/api"
 import type { ETAResult, FeedEntry } from "@/lib/api"
 
@@ -169,6 +170,26 @@ function formatClock(iso: string): string {
   })
 }
 
+function feedTone(status: string): { label: string; count: string } {
+  const s = status.toLowerCase()
+  if (s === "on" || s === "confirmed_on") {
+    return {
+      label: "text-emerald-700 dark:text-emerald-400",
+      count: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+    }
+  }
+  if (s === "out" || s === "confirmed_out" || s === "conflicted") {
+    return {
+      label: "text-red-700 dark:text-red-400",
+      count: "bg-red-500/10 text-red-700 dark:text-red-400",
+    }
+  }
+  return {
+    label: "text-foreground",
+    count: "bg-muted text-foreground",
+  }
+}
+
 function FeedSection({ feed }: { feed: FeedEntry[] }) {
   return (
     <div className="flex flex-col gap-3">
@@ -180,22 +201,30 @@ function FeedSection({ feed }: { feed: FeedEntry[] }) {
         <p className="text-sm text-muted-foreground">No reports in this window.</p>
       ) : (
         <ul className="flex flex-col gap-2">
-          {feed.map((entry, i) => (
-            <li
-              key={`${entry.status}-${entry.last_seen}-${i}`}
-              className="flex items-center justify-between gap-3 rounded-md border bg-card/50 px-3 py-2 text-sm"
-            >
-              <div className="flex min-w-0 flex-col">
-                <span className="truncate font-medium">{entry.label}</span>
-                <span className="text-xs text-muted-foreground">
-                  {formatTime(entry.last_seen)}
+          {feed.map((entry, i) => {
+            const tone = feedTone(entry.status)
+            return (
+              <li
+                key={`${entry.status}-${entry.last_seen}-${i}`}
+                className="flex items-center justify-between gap-3 rounded-md border bg-card/50 px-3 py-2 text-sm"
+              >
+                <div className="flex min-w-0 flex-col">
+                  <span className={cn("truncate font-medium", tone.label)}>{entry.label}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {formatTime(entry.last_seen)}
+                  </span>
+                </div>
+                <span
+                  className={cn(
+                    "shrink-0 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums",
+                    tone.count
+                  )}
+                >
+                  {entry.count}
                 </span>
-              </div>
-              <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-medium tabular-nums">
-                {entry.count}
-              </span>
-            </li>
-          ))}
+              </li>
+            )
+          })}
         </ul>
       )}
     </div>

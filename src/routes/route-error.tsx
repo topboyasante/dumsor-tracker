@@ -67,15 +67,17 @@ function describe(error: unknown) {
       }
     }
     return {
-      title: `Error ${error.status}`,
-      description: error.statusText || "Something went wrong loading this page.",
+      title: "Oh, be like dumsor touch we",
+      description:
+        error.statusText ||
+        "Something on our end went dark. Give it a sec and try again.",
       isNotFound: false,
     }
   }
 
   return {
-    title: "Something broke",
-    description: "The app ran into an unexpected error. You can try again, or head back home.",
+    title: "Oh, be like dumsor touch we",
+    description: "Something on our end went dark. Give it a sec and try again.",
     isNotFound: false,
   }
 }

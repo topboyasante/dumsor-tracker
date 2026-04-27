@@ -5,38 +5,43 @@ import type { ZoneListItem, ZoneStatus } from "@/lib/api"
 
 const SEVERITY: Record<
   ZoneStatus,
-  { label: string; tone: string; dot: string }
+  { label: string; tone: string; dot: string; headline: string }
 > = {
   confirmed_out: {
     label: "High dumsor area",
-    tone: "text-red-600 dark:text-red-400",
+    tone: "text-red-700 dark:text-red-400",
     dot: "bg-red-500",
+    headline: "text-red-700 dark:text-red-400",
   },
   conflicted: {
     label: "Mixed signals",
-    tone: "text-orange-600 dark:text-orange-400",
+    tone: "text-orange-700 dark:text-orange-400",
     dot: "bg-orange-500",
+    headline: "text-orange-700 dark:text-orange-400",
   },
   unconfirmed: {
     label: "Possible dumsor",
-    tone: "text-amber-600 dark:text-amber-400",
+    tone: "text-amber-700 dark:text-amber-400",
     dot: "bg-amber-500",
+    headline: "text-amber-800 dark:text-amber-400",
   },
   confirmed_on: {
     label: "Power restored",
-    tone: "text-emerald-600 dark:text-emerald-500",
+    tone: "text-emerald-700 dark:text-emerald-400",
     dot: "bg-emerald-500",
+    headline: "text-emerald-700 dark:text-emerald-400",
   },
   unknown: {
     label: "No reports",
     tone: "text-muted-foreground",
     dot: "bg-muted-foreground",
+    headline: "text-foreground",
   },
 }
 
 const STATUS_BLURB: Record<ZoneStatus, string> = {
   confirmed_out: "Multiple reports of an active outage in this area.",
-  conflicted: "Conflicting reports — community is still figuring it out.",
+  conflicted: "Conflicting reports, community is still figuring it out.",
   unconfirmed: "One report received, awaiting confirmation.",
   confirmed_on: "Power has been restored according to the latest reports.",
   unknown: "No recent activity. Be the first to report.",
@@ -72,8 +77,8 @@ export function ZoneCard({ zone, onSelect }: Props) {
         }
       }}
       className={cn(
-        "group flex w-full cursor-pointer flex-col gap-4 rounded-xl border bg-card p-4",
-        "transition-colors hover:border-foreground/20 hover:bg-card/80",
+        "group flex w-full cursor-pointer flex-col gap-4 rounded-xl border bg-muted/40 p-4",
+        "transition-colors hover:border-foreground/20 hover:bg-muted/60",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       )}
     >
@@ -90,7 +95,7 @@ export function ZoneCard({ zone, onSelect }: Props) {
       </header>
 
       <div className="flex flex-col gap-1">
-        <h3 className="font-serif text-lg leading-tight tracking-tight text-foreground">
+        <h3 className={cn("font-serif text-lg leading-tight tracking-tight", severity.headline)}>
           {zone.label}
         </h3>
         <p className="text-sm leading-snug text-muted-foreground">{blurb}</p>

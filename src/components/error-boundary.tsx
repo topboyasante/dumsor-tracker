@@ -52,9 +52,9 @@ function ErrorFallback({ error, onReset }: { error: Error; onReset: () => void }
             <EmptyMedia variant="icon">
               <AlertTriangle />
             </EmptyMedia>
-            <EmptyTitle>Something broke</EmptyTitle>
+            <EmptyTitle>Oh, be like dumsor touch we</EmptyTitle>
             <EmptyDescription>
-              The app ran into an unexpected error. You can try again, or refresh the page.
+              Something on our end went dark. Try again, or head back to the feed.
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
