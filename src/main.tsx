@@ -4,12 +4,12 @@ import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { RouterProvider } from "react-router-dom"
 
+import { AppToaster } from "@/components/app-toaster"
 import { ErrorBoundary } from "@/components/error-boundary"
 import { ThemeProvider } from "@/components/theme-provider.tsx"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { queryClient } from "@/lib/query-client"
 import { router } from "@/router"
-import { Toaster } from "sileo"
 import "./index.css"
 
 createRoot(document.getElementById("root")!).render(
@@ -20,7 +20,7 @@ createRoot(document.getElementById("root")!).render(
           <TooltipProvider>
             <RouterProvider router={router} />
           </TooltipProvider>
-          <Toaster position="top-center" />
+          <AppToaster />
         </ThemeProvider>
         <ReactQueryDevtools initialIsOpen={false} />
       </QueryClientProvider>

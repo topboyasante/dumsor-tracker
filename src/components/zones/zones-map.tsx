@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
+import { useNavigate } from "react-router-dom"
 import { Circle, CircleMarker, MapContainer, TileLayer, useMap } from "react-leaflet"
 import { LatLngBounds } from "leaflet"
 import "leaflet/dist/leaflet.css"
@@ -9,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { useZones } from "@/lib/api"
 import type { ZoneListItem, ZoneStatus } from "@/lib/api"
 import { useGeolocation } from "@/lib/use-geolocation"
+import { useResolvedTheme } from "@/lib/use-resolved-theme"
 
 type ToneKey = "dum" | "sor" | "muted"
 
@@ -23,8 +25,8 @@ const STATUS_TONE: Record<ZoneStatus, ToneKey> = {
 
 const TONE_STYLE: Record<ToneKey, { color: string; fillOpacity: number; weight: number }> = {
   dum: { color: "#F50000", fillOpacity: 1, weight: 0 },
-  sor: { color: "#F0F300", fillOpacity: 1, weight: 0 },
-  muted: { color: "#94a3b8", fillOpacity: 0.3, weight: 0 },
+  sor: { color: "#22C55E", fillOpacity: 1, weight: 0 },
+  muted: { color: "#94A3B8", fillOpacity: 0.5, weight: 0 },
 }
 
 type LocatedZone = ZoneListItem & { lat: number; lng: number }
@@ -33,13 +35,20 @@ const ZONE_RADIUS_METERS = 2500
 const SCOPE_RADIUS_METERS = 4000
 const ACCRA_FALLBACK: [number, number] = [5.6037, -0.187]
 
+const TILE_URL_LIGHT =
+  "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+const TILE_URL_DARK =
+  "https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png"
+
 type Props = {
   flyTarget?: { lat: number; lng: number } | null
 }
 
 export function ZonesMap({ flyTarget }: Props = {}) {
+  const navigate = useNavigate()
   const zonesQuery = useZones()
   const geo = useGeolocation()
+  const theme = useResolvedTheme()
   const [selectedId, setSelectedId] = useState<string>()
   const [sheetOpen, setSheetOpen] = useState(false)
 
@@ -81,7 +90,8 @@ export function ZonesMap({ flyTarget }: Props = {}) {
         className="h-full w-full"
       >
         <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+          key={theme}
+          url={theme === "dark" ? TILE_URL_DARK : TILE_URL_LIGHT}
           subdomains={["a", "b", "c", "d"]}
           maxZoom={19}
         />
@@ -115,7 +125,10 @@ export function ZonesMap({ flyTarget }: Props = {}) {
         zoneId={selectedId}
         open={sheetOpen}
         onOpenChange={setSheetOpen}
-        onReport={() => setSheetOpen(false)}
+        onReport={(id) => {
+          setSheetOpen(false)
+          navigate(`/report?zone=${id}`)
+        }}
       />
     </>
   )

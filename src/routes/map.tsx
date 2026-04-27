@@ -86,14 +86,18 @@ export function MapRoute() {
 
 function Legend() {
   return (
-    <div className="absolute bottom-[calc(env(safe-area-inset-bottom)+4.5rem)] left-5 z-20 flex flex-col gap-2">
+    <div className="absolute bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] left-5 z-20 flex flex-col gap-2">
       <span className="inline-flex items-center gap-1.5">
         <span className="size-3 rounded-full bg-[#F50000]" aria-hidden />
         <span className="text-base font-bold leading-6 text-foreground">Dum</span>
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <span className="size-3 rounded-full bg-[#F0F300]" aria-hidden />
+        <span className="size-3 rounded-full bg-[#22C55E]" aria-hidden />
         <span className="text-base font-bold leading-6 text-foreground">Sor</span>
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span className="size-3 rounded-full bg-[#94A3B8]" aria-hidden />
+        <span className="text-base font-bold leading-6 text-foreground">Unconfirmed</span>
       </span>
     </div>
   )

@@ -1,4 +1,4 @@
-import { Activity, Clock, MapPin, Plus, Timer, TrendingUp } from "lucide-react"
+import { Activity, Clock, MapPin, Plus, Power, Timer, TrendingUp } from "lucide-react"
 import { AnimatePresence } from "motion/react"
 
 import { StatusBadge } from "./status-badge"
@@ -17,7 +17,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { useZone } from "@/lib/api"
-import type { ETAResult, FeedEntry } from "@/lib/api"
+import type { ETAResult, FeedEntry, ZoneStatus } from "@/lib/api"
 
 type Props = {
   zoneId: string | undefined
@@ -62,8 +62,10 @@ export function ZoneDetailDialog({ zoneId, open, onOpenChange, onReport }: Props
 
             <div className="flex flex-col gap-6 px-5 sm:px-6 py-5">
               <Stats
+                status={data.status}
                 lastReportAt={data.last_report_at}
                 outageStartedAt={data.outage_started_at}
+                feed={data.feed}
               />
 
               {data.eta && <ETACard eta={data.eta} />}
@@ -72,10 +74,13 @@ export function ZoneDetailDialog({ zoneId, open, onOpenChange, onReport }: Props
             </div>
 
             {onReport && (
-              <DialogFooter className="px-5 sm:px-6 pb-6">
-                <Button onClick={() => onReport(data.id)} className="gap-1.5">
+              <DialogFooter className="px-5 pb-6 sm:px-6">
+                <Button
+                  onClick={() => onReport(data.id)}
+                  className="w-full gap-1.5 whitespace-normal sm:w-auto"
+                >
                   <Plus className="size-4" aria-hidden />
-                  Report status for this zone
+                  Report this zone
                 </Button>
               </DialogFooter>
             )}
@@ -87,12 +92,19 @@ export function ZoneDetailDialog({ zoneId, open, onOpenChange, onReport }: Props
 }
 
 function Stats({
+  status,
   lastReportAt,
   outageStartedAt,
+  feed,
 }: {
+  status: ZoneStatus
   lastReportAt: string | null
   outageStartedAt: string | null
+  feed: FeedEntry[]
 }) {
+  const isOn = status === "confirmed_on"
+  const lightsOnSince = isOn ? mostRecentOnReport(feed) : null
+
   return (
     <div className="grid grid-cols-2 gap-3">
       <StatTile
@@ -100,13 +112,32 @@ function Stats({
         label="Last report"
         value={lastReportAt ? formatTime(lastReportAt) : "—"}
       />
-      <StatTile
-        icon={<Activity className="size-3.5" />}
-        label="Outage started"
-        value={outageStartedAt ? formatTime(outageStartedAt) : "—"}
-      />
+      {isOn ? (
+        <StatTile
+          icon={<Power className="size-3.5" />}
+          label="Lights on since"
+          value={lightsOnSince ? formatTime(lightsOnSince) : "—"}
+        />
+      ) : (
+        <StatTile
+          icon={<Activity className="size-3.5" />}
+          label="Outage started"
+          value={outageStartedAt ? formatTime(outageStartedAt) : "—"}
+        />
+      )}
     </div>
   )
+}
+
+function mostRecentOnReport(feed: FeedEntry[]): string | null {
+  let latest: string | null = null
+  for (const entry of feed) {
+    if (entry.status.toLowerCase() !== "on") continue
+    if (!latest || new Date(entry.last_seen).getTime() > new Date(latest).getTime()) {
+      latest = entry.last_seen
+    }
+  }
+  return latest
 }
 
 function StatTile({
