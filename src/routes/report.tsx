@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { AlertCircle, Loader2, MapPin, Power, PowerOff, Target, X } from "lucide-react"
 import { sileo } from "sileo"
 
@@ -324,6 +324,15 @@ export function Report() {
             )}
             Post my update
           </Button>
+          <p className="text-center text-xs text-muted-foreground">
+            We ensure accuracy using multiple agreeing posts.{" "}
+            <Link
+              to="/about"
+              className="font-medium text-brand underline-offset-4 hover:underline"
+            >
+              Learn more
+            </Link>
+          </p>
         </div>
       </div>
     </div>

@@ -12,6 +12,18 @@ import {
 
 import { BottomNav } from "@/components/zones/bottom-nav"
 
+const CONTRIBUTORS = [
+  { handle: "thesarfo", name: "Ernest Sarfo" },
+  { handle: "topboyasante", name: "Nana Kwasi Asante" },
+  { handle: "blackprince001", name: "Prince Kwabena Appiah Boadu" },
+  { handle: "PYAG1", name: "Papa Yaw Agyeman Gyekye" },
+  { handle: "heyEdem", name: "Edem Akato" },
+  { handle: "abena07", name: "Phillipa Benett-Eghan" },
+  { handle: "JerryAgbesi", name: "Jerry Agbesi" },
+  { handle: "georgeey123", name: "George Ohene Adjei" },
+  { handle: "AmoabaKelvin", name: "Kelvin Amoaba" },
+] as const
+
 export function AboutPage() {
   return (
     <div className="relative min-h-svh bg-background pb-[calc(env(safe-area-inset-bottom)+8rem)]">
@@ -146,6 +158,39 @@ export function AboutPage() {
               }
             />
           </div>
+        </section>
+
+        <section className="flex flex-col gap-4">
+          <h2 className="font-serif text-2xl leading-7 tracking-tight">
+            Core team
+          </h2>
+          <ul className="flex flex-col gap-2">
+            {CONTRIBUTORS.map((person) => (
+              <li key={person.handle}>
+                <a
+                  href={`https://github.com/${person.handle}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-3 rounded-xl border bg-muted/40 p-3 transition-colors hover:bg-muted"
+                >
+                  <img
+                    src={`https://github.com/${person.handle}.png?size=80`}
+                    alt=""
+                    className="size-10 shrink-0 rounded-full bg-muted object-cover"
+                    loading="lazy"
+                  />
+                  <div className="flex min-w-0 flex-col">
+                    <span className="truncate text-sm font-medium text-foreground">
+                      {person.name}
+                    </span>
+                    <span className="truncate text-xs text-muted-foreground">
+                      @{person.handle}
+                    </span>
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="flex flex-col gap-3">
