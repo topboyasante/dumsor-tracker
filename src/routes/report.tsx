@@ -218,13 +218,20 @@ export function Report() {
   return (
     <div className="relative flex min-h-svh flex-col bg-background">
       {successStatus && (
-        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-background">
+        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-background px-6">
           <ComicText fontSize={7}>
             {successStatus === "out" ? "DUM!" : "SOR!"}
           </ComicText>
-          <p className="text-sm text-muted-foreground">
-            {successStatus === "out" ? "Lights are out. Stay safe." : "Power is back!"}
-          </p>
+          <div className="flex max-w-xs flex-col items-center gap-2 text-center">
+            <p className="text-sm text-muted-foreground">
+              {successStatus === "out" ? "Lights are out. Stay safe." : "Power is back!"}
+            </p>
+            <p className="text-xs text-muted-foreground/80">
+              {successStatus === "out"
+                ? "Please come back and update once power returns — that's how the map stays accurate."
+                : "Please come back and update if the lights go off again — that's how the map stays accurate."}
+            </p>
+          </div>
         </div>
       )}
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col">
