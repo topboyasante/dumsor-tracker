@@ -154,7 +154,7 @@ function StatTile({
   value: string
 }) {
   return (
-    <div className="flex flex-col gap-1 rounded-lg border bg-card p-3">
+    <div className="flex flex-col gap-1 rounded-lg bg-muted/50 p-3">
       <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
         {icon}
         {label}
@@ -165,12 +165,8 @@ function StatTile({
 }
 
 function ETACard({ eta }: { eta: ETAResult }) {
-  const pct = eta.average_duration_min > 0
-    ? Math.min(100, Math.round((eta.elapsed_min / eta.average_duration_min) * 100))
-    : 0
-
   return (
-    <div className="flex flex-col gap-3 rounded-lg border bg-card p-4">
+    <div className="flex flex-col gap-3 rounded-lg bg-muted/50 p-4">
       <div className="flex items-center justify-between gap-2">
         <h4 className="flex items-center gap-1.5 text-sm font-medium">
           <Timer className="size-4 text-muted-foreground" aria-hidden />
@@ -182,17 +178,11 @@ function ETACard({ eta }: { eta: ETAResult }) {
       </div>
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-2xl font-semibold tabular-nums">
-          ~{formatClock(eta.estimated_on_at)}
+          {formatDuration(eta.remaining_min)}
         </span>
         <span className="text-xs text-muted-foreground tabular-nums">
-          {eta.remaining_min}m remaining
+          ~{formatClock(eta.estimated_on_at)}
         </span>
-      </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-        <div
-          className="h-full rounded-full bg-foreground/70 transition-[width]"
-          style={{ width: `${pct}%` }}
-        />
       </div>
       <p className="text-xs text-muted-foreground">{eta.label}</p>
       <p className="text-xs text-muted-foreground tabular-nums">
@@ -209,7 +199,7 @@ function isActiveOutage(status: ZoneStatus, outageStartedAt: string | null): boo
 
 function ETAEmpty() {
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-dashed bg-card/50 p-4">
+    <div className="flex flex-col gap-2 rounded-lg bg-muted/50 p-4">
       <h4 className="flex items-center gap-1.5 text-sm font-medium">
         <Timer className="size-4 text-muted-foreground" aria-hidden />
         No estimate yet
@@ -221,11 +211,40 @@ function ETAEmpty() {
   )
 }
 
+function formatDuration(minutes: number): string {
+  if (minutes <= 0) return "Any moment"
+  const h = Math.floor(minutes / 60)
+  const m = minutes % 60
+  if (h === 0) return `${m}m`
+  if (m === 0) return `${h}h`
+  return `${h}h ${m}m`
+}
+
 function formatClock(iso: string): string {
-  return new Date(iso).toLocaleTimeString(undefined, {
+  const d = new Date(iso)
+  const now = new Date()
+  const time = d.toLocaleTimeString(undefined, {
     hour: "numeric",
     minute: "2-digit",
+    hour12: true,
   })
+  if (isSameDay(d, now)) return time
+  if (isSameDay(d, addDays(now, 1))) return `${time} tomorrow`
+  return `${d.toLocaleDateString(undefined, { month: "short", day: "numeric" })}, ${time}`
+}
+
+function isSameDay(a: Date, b: Date): boolean {
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  )
+}
+
+function addDays(d: Date, days: number): Date {
+  const next = new Date(d)
+  next.setDate(d.getDate() + days)
+  return next
 }
 
 function feedTone(status: string): { label: string; count: string } {
@@ -267,7 +286,7 @@ function FeedSection({ feed }: { feed: FeedEntry[] }) {
                   key={`${entry.status}-${entry.last_seen}-${i}`}
                   delay={i * 0.06}
                 >
-                  <li className="flex items-center justify-between gap-3 rounded-md border bg-card/50 px-3 py-2 text-sm">
+                  <li className="flex items-center justify-between gap-3 rounded-md bg-muted/50 px-3 py-2 text-sm">
                     <div className="flex min-w-0 flex-col">
                       <span className={cn("truncate font-medium", tone.label)}>{entry.label}</span>
                       <span className="text-xs text-muted-foreground">
