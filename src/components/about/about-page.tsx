@@ -22,6 +22,7 @@ const CONTRIBUTORS = [
   { handle: "JerryAgbesi", name: "Jerry Agbesi" },
   { handle: "georgeey123", name: "George Ohene Adjei" },
   { handle: "AmoabaKelvin", name: "Kelvin Amoaba" },
+  { handle: "aikins01", name: "Aikins Laryea" },
 ] as const
 
 export function AboutPage() {
@@ -161,9 +162,14 @@ export function AboutPage() {
         </section>
 
         <section className="flex flex-col gap-4">
-          <h2 className="font-serif text-2xl leading-7 tracking-tight">
-            Core team
-          </h2>
+          <div className="flex flex-col gap-2">
+            <h2 className="font-serif text-2xl leading-7 tracking-tight">
+              Core team
+            </h2>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              The folks who built it, broke it, and patched it back together.
+            </p>
+          </div>
           <ul className="flex flex-col gap-2">
             {CONTRIBUTORS.map((person) => (
               <li key={person.handle}>
