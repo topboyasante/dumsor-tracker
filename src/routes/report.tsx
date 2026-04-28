@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
-import { Loader2, MapPin, Power, PowerOff, Target, X } from "lucide-react"
+import { AlertCircle, Loader2, MapPin, Power, PowerOff, Target, X } from "lucide-react"
 import { sileo } from "sileo"
 
 import {
@@ -43,6 +43,19 @@ function isInGhana(lat: number, lng: number): boolean {
     lng >= GHANA_BOUNDS.lngMin &&
     lng <= GHANA_BOUNDS.lngMax
   )
+}
+
+function humanizeGeoError(err: GeolocationPositionError): string {
+  switch (err.code) {
+    case err.PERMISSION_DENIED:
+      return "Location access is blocked. Enable it in your browser or system settings, then try again."
+    case err.POSITION_UNAVAILABLE:
+      return "Couldn't determine your location. Make sure location services are on."
+    case err.TIMEOUT:
+      return "Your device is taking too long to find your location. Step outside or check your signal, then try again."
+    default:
+      return err.message || "Couldn't get your location."
+  }
 }
 
 type Coords = { lat: number; lng: number }
@@ -108,13 +121,22 @@ export function Report() {
   const requestPosition = (): Promise<Coords> =>
     new Promise((resolve, reject) => {
       if (!("geolocation" in navigator)) {
-        reject(new Error("Geolocation is not supported on this device"))
+        reject(new Error("Geolocation isn't supported on this device."))
         return
       }
+      const onSuccess = (pos: GeolocationPosition) =>
+        resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude })
+
       navigator.geolocation.getCurrentPosition(
-        (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-        (err) => reject(new Error(err.message || "Couldn't get your location")),
-        { enableHighAccuracy: true, timeout: 10_000 }
+        onSuccess,
+        () => {
+          navigator.geolocation.getCurrentPosition(
+            onSuccess,
+            (err) => reject(new Error(humanizeGeoError(err))),
+            { enableHighAccuracy: false, timeout: 20_000, maximumAge: 60_000 }
+          )
+        },
+        { enableHighAccuracy: true, timeout: 8_000, maximumAge: 30_000 }
       )
     })
 
@@ -361,7 +383,12 @@ export function Report() {
                   {coords.lat.toFixed(4)}, {coords.lng.toFixed(4)}
                 </p>
               )}
-              {geoError && <p className="mt-2 text-xs text-destructive">{geoError}</p>}
+              {geoError && (
+                <p className="mt-2 inline-flex items-start gap-1.5 text-xs text-destructive">
+                  <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                  <span>{geoError}</span>
+                </p>
+              )}
             </Field>
           )}
 

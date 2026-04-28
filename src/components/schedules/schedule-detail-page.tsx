@@ -131,7 +131,9 @@ function AffectedZones({
           No zones in this schedule yet.
         </p>
       ) : (
-        <div className="flex flex-wrap gap-1.5">
+        <>
+          <Legend />
+          <div className="flex flex-wrap gap-1.5">
           {zones.map((zone) => {
             const inSystem = !!zone.zone_id
             const label = zone.zone_name ?? zone.raw_name
@@ -167,9 +169,31 @@ function AffectedZones({
               </span>
             )
           })}
-        </div>
+          </div>
+        </>
       )}
     </section>
+  )
+}
+
+function Legend() {
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-muted-foreground">
+      <span className="inline-flex items-center gap-1.5">
+        <span
+          className="size-2 rounded-full bg-green-500"
+          aria-hidden
+        />
+        Tracked on Odumsor. Tap to open
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span
+          className="size-2 rounded-full bg-slate-400"
+          aria-hidden
+        />
+        From ECG, not yet on Odumsor
+      </span>
+    </div>
   )
 }
 
