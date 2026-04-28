@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
-import { ApiError, useAdminSchedules, useCreateSchedule, useDeleteSchedule, useGenerateRotation } from "@/lib/api"
+import { apiErrorMessage, useAdminSchedules, useCreateSchedule, useDeleteSchedule, useGenerateRotation } from "@/lib/api"
 import type { ScheduleListItem } from "@/lib/api"
 import { formatGhanaDate, formatGhanaWindow } from "@/lib/format-time"
 
@@ -117,7 +117,7 @@ function SchedulesList({ adminKey }: { adminKey: string }) {
                   onError: (err) => {
                     sileo.error({
                       title: "Couldn't delete schedule",
-                      description: messageOf(err),
+                      description: apiErrorMessage(err),
                     })
                   },
                 })
@@ -175,7 +175,7 @@ function CreateScheduleForm({ adminKey }: { adminKey: string }) {
         onError: (err) =>
           sileo.error({
             title: "Couldn't create schedule",
-            description: messageOf(err),
+            description: apiErrorMessage(err),
           }),
       }
     )
@@ -278,7 +278,7 @@ function GenerateRotationForm({ adminKey }: { adminKey: string }) {
         onError: (err) =>
           sileo.error({
             title: "Rotation failed",
-            description: messageOf(err),
+            description: apiErrorMessage(err),
           }),
       }
     )
@@ -408,12 +408,3 @@ function localToUtcIso(value: string): string {
   return `${value}:00Z`
 }
 
-function messageOf(err: unknown): string {
-  if (err instanceof ApiError) {
-    if (err.detail && err.detail.length > 0) {
-      return err.detail.map((d) => d.msg).join(", ")
-    }
-    return err.message
-  }
-  return err instanceof Error ? err.message : "Unknown error"
-}

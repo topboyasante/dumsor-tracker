@@ -25,7 +25,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
 import {
-  ApiError,
+  apiErrorMessage,
   useAddAreasToGroup,
   useAdminGroups,
   useCreateLoadGroup,
@@ -111,7 +111,7 @@ function GroupsList({ adminKey }: { adminKey: string }) {
                   onError: (err) =>
                     sileo.error({
                       title: "Couldn't delete group",
-                      description: messageOf(err),
+                      description: apiErrorMessage(err),
                     }),
                 })
               }}
@@ -160,7 +160,7 @@ function GroupRow({
         onError: (err) =>
           sileo.error({
             title: "Couldn't add areas",
-            description: messageOf(err),
+            description: apiErrorMessage(err),
           }),
       }
     )
@@ -273,7 +273,7 @@ function CreateGroupForm({ adminKey }: { adminKey: string }) {
         onError: (err) =>
           sileo.error({
             title: "Couldn't create group",
-            description: messageOf(err),
+            description: apiErrorMessage(err),
           }),
       }
     )
@@ -358,12 +358,3 @@ function parseAreaNames(input: string): string[] {
     .filter(Boolean)
 }
 
-function messageOf(err: unknown): string {
-  if (err instanceof ApiError) {
-    if (err.detail && err.detail.length > 0) {
-      return err.detail.map((d) => d.msg).join(", ")
-    }
-    return err.message
-  }
-  return err instanceof Error ? err.message : "Unknown error"
-}

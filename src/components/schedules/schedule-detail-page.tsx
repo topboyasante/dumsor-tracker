@@ -1,5 +1,5 @@
 import { Link, useNavigate, useParams } from "react-router-dom"
-import { ArrowLeft, CalendarClock, ChevronRight, MapPin } from "lucide-react"
+import { ArrowLeft, CalendarClock, MapPin } from "lucide-react"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -131,59 +131,43 @@ function AffectedZones({
           No zones in this schedule yet.
         </p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <div className="flex flex-wrap gap-1.5">
           {zones.map((zone) => {
             const inSystem = !!zone.zone_id
             const label = zone.zone_name ?? zone.raw_name
-            return (
-              <li key={zone.zone_id ?? zone.raw_name}>
+            const key = zone.zone_id ?? zone.raw_name
+
+            if (inSystem) {
+              return (
                 <button
+                  key={key}
                   type="button"
-                  disabled={!inSystem}
-                  onClick={() => inSystem && onSelect(zone.zone_id!)}
+                  onClick={() => onSelect(zone.zone_id!)}
+                  title={
+                    zone.zone_name !== zone.raw_name
+                      ? `From "${zone.raw_name}"`
+                      : undefined
+                  }
                   className={cn(
-                    "group flex w-full items-center justify-between gap-3 rounded-md px-3 py-2.5 text-left text-sm transition-colors",
-                    "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                    inSystem
-                      ? "bg-green-500/10 hover:bg-green-500/15"
-                      : "cursor-default bg-muted/40"
+                    "inline-flex items-center rounded-full bg-green-500/10 px-3 py-1 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-500/20 transition-colors",
+                    "hover:bg-green-500/15 hover:text-green-800 dark:text-green-400 dark:hover:text-green-300",
+                    "focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500/60"
                   )}
                 >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <span
-                      className={cn(
-                        "size-2 shrink-0 rounded-full",
-                        inSystem ? "bg-green-500" : "bg-slate-400"
-                      )}
-                      aria-hidden
-                    />
-                    <div className="flex min-w-0 flex-col">
-                      <span
-                        className={cn(
-                          "truncate font-medium",
-                          inSystem ? "text-foreground" : "text-muted-foreground"
-                        )}
-                      >
-                        {label}
-                      </span>
-                      {inSystem && zone.zone_name !== zone.raw_name && (
-                        <span className="truncate text-xs text-muted-foreground">
-                          from "{zone.raw_name}"
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  {inSystem && (
-                    <ChevronRight
-                      className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                      aria-hidden
-                    />
-                  )}
+                  {label}
                 </button>
-              </li>
+              )
+            }
+            return (
+              <span
+                key={key}
+                className="inline-flex items-center rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground ring-1 ring-inset ring-border"
+              >
+                {label}
+              </span>
             )
           })}
-        </ul>
+        </div>
       )}
     </section>
   )

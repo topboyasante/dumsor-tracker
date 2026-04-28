@@ -14,6 +14,14 @@ export class ApiError extends Error {
   }
 }
 
+export function apiErrorMessage(err: unknown, fallback = "Something went wrong"): string {
+  if (err instanceof ApiError && err.detail && err.detail.length > 0) {
+    return err.detail.map((d) => d.msg).join(", ")
+  }
+  if (err instanceof Error) return err.message
+  return fallback
+}
+
 type RequestOptions = {
   method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE"
   query?: Record<string, string | number | boolean | undefined>

@@ -23,7 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { ApiError, useSubmitReport, useZone, useZonesPage } from "@/lib/api"
+import { apiErrorMessage, useSubmitReport, useZone, useZonesPage } from "@/lib/api"
 import type { ReportStatus } from "@/lib/api"
 import { cn } from "@/lib/utils"
 
@@ -62,6 +62,7 @@ export function Report() {
   const [geoLoading, setGeoLoading] = useState(false)
   const [conflictOpen, setConflictOpen] = useState(false)
   const [successStatus, setSuccessStatus] = useState<ReportStatus | null>(null)
+  const [locationLoading, setLocationLoading] = useState(false)
   const outsideGhanaToastRef = useRef(false)
 
   const flagOutsideGhana = () => {
@@ -167,13 +168,13 @@ export function Report() {
     return null
   }, [hasZone, status, reportCounts])
 
-  const submit = () => {
+  const submit = (position: Coords | null) => {
     submitReport.mutate(
       {
         status: status as ReportStatus,
         zone_id: hasZone ? zoneId : null,
-        lat: hasCoords ? coords!.lat : null,
-        lng: hasCoords ? coords!.lng : null,
+        lat: position?.lat ?? null,
+        lng: position?.lng ?? null,
       },
       {
         onSuccess: () => {
@@ -181,16 +182,39 @@ export function Report() {
           setTimeout(() => closeAndGoHome(), 1800)
         },
         onError: (err) => {
-          const msg =
-            err instanceof ApiError && err.detail?.[0]?.msg
-              ? err.detail[0].msg
-              : err instanceof Error
-                ? err.message
-                : "Something went wrong"
-          sileo.error({ title: "Couldn't post your update", description: msg })
+          sileo.error({
+            title: "Couldn't post your update",
+            description: apiErrorMessage(err),
+          })
         },
       }
     )
+  }
+
+  const acquireAndSubmit = async () => {
+    let position = coords
+    if (hasZone && !position) {
+      setLocationLoading(true)
+      try {
+        position = await requestPosition()
+        setCoords(position)
+        if (!isInGhana(position.lat, position.lng)) {
+          flagOutsideGhana()
+        }
+      } catch (err) {
+        sileo.error({
+          title: "Location needed",
+          description:
+            err instanceof Error
+              ? err.message
+              : "We need your location to confirm this report.",
+        })
+        setLocationLoading(false)
+        return
+      }
+      setLocationLoading(false)
+    }
+    submit(position)
   }
 
   const handleSubmit = () => {
@@ -199,12 +223,12 @@ export function Report() {
       setConflictOpen(true)
       return
     }
-    submit()
+    void acquireAndSubmit()
   }
 
   const confirmConflict = () => {
     setConflictOpen(false)
-    submit()
+    void acquireAndSubmit()
   }
 
   return (
@@ -345,10 +369,10 @@ export function Report() {
             type="button"
             size="lg"
             onClick={handleSubmit}
-            disabled={!canSubmit}
+            disabled={!canSubmit || locationLoading}
             className="mt-2 w-full gap-2"
           >
-            {submitReport.isPending && (
+            {(submitReport.isPending || locationLoading) && (
               <Loader2 className="size-4 animate-spin" aria-hidden />
             )}
             Post my update

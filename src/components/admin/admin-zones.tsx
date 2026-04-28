@@ -7,7 +7,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
-import { ApiError, useAdminZones, useSuppressZone } from "@/lib/api"
+import { apiErrorMessage, useAdminZones, useSuppressZone } from "@/lib/api"
 import type { AdminZoneItem } from "@/lib/api"
 
 export function AdminZonesPanel({ adminKey }: { adminKey: string }) {
@@ -89,7 +89,7 @@ function ZoneRow({ zone, adminKey }: { zone: AdminZoneItem; adminKey: string }) 
         onError: (err) => {
           sileo.error({
             title: "Couldn't update zone",
-            description: messageOf(err),
+            description: apiErrorMessage(err),
           })
         },
       }
@@ -125,12 +125,3 @@ function ZoneRow({ zone, adminKey }: { zone: AdminZoneItem; adminKey: string }) 
   )
 }
 
-function messageOf(err: unknown): string {
-  if (err instanceof ApiError) {
-    if (err.detail && err.detail.length > 0) {
-      return err.detail.map((d) => d.msg).join(", ")
-    }
-    return err.message
-  }
-  return err instanceof Error ? err.message : "Unknown error"
-}
