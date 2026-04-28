@@ -10,9 +10,8 @@ export type ReportStatus = "on" | "out"
 
 export type ReportCreate = {
   status: ReportStatus
-  lat?: number | null
-  lng?: number | null
-  zone_id?: string | null
+  lat: number
+  lng: number
 }
 
 export type ZoneStatusResponse = {

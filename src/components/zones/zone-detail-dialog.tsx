@@ -1,4 +1,5 @@
-import { Activity, CalendarClock, CalendarDays, Clock, MapPin, Plus, Power, Timer, TrendingUp } from "lucide-react"
+import { useEffect, useState } from "react"
+import { Activity, AlertCircle, CalendarClock, CalendarDays, Clock, Loader2, MapPin, Plus, Power, Timer, TrendingUp } from "lucide-react"
 import { AnimatePresence } from "motion/react"
 
 import { StatusBadge } from "./status-badge"
@@ -27,16 +28,65 @@ type Props = {
   onReport?: (zoneId: string) => void
 }
 
+type UserCoords = { lat: number; lng: number }
+
+const REPORT_RADIUS_KM = 5
+
 export function ZoneDetailDialog({ zoneId, open, onOpenChange, onReport }: Props) {
   const { data, isLoading, isError, error } = useZone(open ? zoneId : undefined)
+  const [userPos, setUserPos] = useState<UserCoords | null>(null)
+  const [geoStatus, setGeoStatus] = useState<"idle" | "loading" | "ready" | "denied" | "error">("idle")
+
+  useEffect(() => {
+    if (!open || userPos) return
+    if (!("geolocation" in navigator)) {
+      setGeoStatus("error")
+      return
+    }
+    setGeoStatus("loading")
+    let cancelled = false
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        if (cancelled) return
+        setUserPos({ lat: pos.coords.latitude, lng: pos.coords.longitude })
+        setGeoStatus("ready")
+      },
+      (err) => {
+        if (cancelled) return
+        setGeoStatus(err.code === err.PERMISSION_DENIED ? "denied" : "error")
+      },
+      { enableHighAccuracy: true, timeout: 8_000, maximumAge: 60_000 }
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [open, userPos])
+
+  const distanceKm =
+    data && data.lat != null && data.lng != null && userPos
+      ? haversineKm(userPos, { lat: data.lat, lng: data.lng })
+      : null
+  const inZone = distanceKm !== null && distanceKm <= REPORT_RADIUS_KM
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85svh] overflow-x-hidden overflow-y-auto p-0 sm:max-w-lg">
         {isLoading ? (
-          <DetailSkeleton />
+          <>
+            <DialogHeader className="sr-only">
+              <DialogTitle>Loading zone</DialogTitle>
+              <DialogDescription>Loading zone details…</DialogDescription>
+            </DialogHeader>
+            <DetailSkeleton />
+          </>
         ) : isError ? (
           <div className="p-6">
+            <DialogHeader className="sr-only">
+              <DialogTitle>Couldn't load zone</DialogTitle>
+              <DialogDescription>
+                {error instanceof Error ? error.message : "Unknown error"}
+              </DialogDescription>
+            </DialogHeader>
             <Alert variant="destructive">
               <AlertTitle>Couldn't load zone</AlertTitle>
               <AlertDescription>
@@ -90,13 +140,13 @@ export function ZoneDetailDialog({ zoneId, open, onOpenChange, onReport }: Props
 
             {onReport && (
               <DialogFooter className="px-5 pb-6 sm:px-6">
-                <Button
-                  onClick={() => onReport(data.id)}
-                  className="w-full gap-1.5 whitespace-normal sm:w-auto"
-                >
-                  <Plus className="size-4" aria-hidden />
-                  Report this zone
-                </Button>
+                <ReportFooter
+                  inZone={inZone}
+                  distanceKm={distanceKm}
+                  geoStatus={geoStatus}
+                  hasZoneCoords={data.lat != null && data.lng != null}
+                  onReport={() => onReport(data.id)}
+                />
               </DialogFooter>
             )}
           </>
@@ -399,6 +449,94 @@ function DetailSkeleton() {
       </div>
     </div>
   )
+}
+
+function ReportFooter({
+  inZone,
+  distanceKm,
+  geoStatus,
+  hasZoneCoords,
+  onReport,
+}: {
+  inZone: boolean
+  distanceKm: number | null
+  geoStatus: "idle" | "loading" | "ready" | "denied" | "error"
+  hasZoneCoords: boolean
+  onReport: () => void
+}) {
+  if (inZone) {
+    return (
+      <Button onClick={onReport} className="w-full gap-1.5 whitespace-normal sm:w-auto">
+        <Plus className="size-4" aria-hidden />
+        Report this zone
+      </Button>
+    )
+  }
+
+  if (!hasZoneCoords) {
+    return (
+      <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+        <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+        <span>This zone doesn't have coordinates yet, so we can't verify reports for it.</span>
+      </p>
+    )
+  }
+
+  if (geoStatus === "loading" || geoStatus === "idle") {
+    return (
+      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        <Loader2 className="size-3.5 shrink-0 animate-spin" aria-hidden />
+        Checking your location…
+      </p>
+    )
+  }
+
+  if (geoStatus === "denied") {
+    return (
+      <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+        <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+        <span>Enable location access to report for this zone.</span>
+      </p>
+    )
+  }
+
+  if (geoStatus === "error") {
+    return (
+      <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+        <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+        <span>Couldn't read your location. Try again from inside the zone.</span>
+      </p>
+    )
+  }
+
+  return (
+    <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+      <AlertCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+      <span>
+        You're {distanceKm !== null ? `~${formatDistance(distanceKm)} from this zone` : "outside this zone"}.
+        Reports must come from inside the zone.
+      </span>
+    </p>
+  )
+}
+
+function formatDistance(km: number): string {
+  if (km < 1) return `${Math.round(km * 1000)}m`
+  if (km < 10) return `${km.toFixed(1)}km`
+  return `${Math.round(km)}km`
+}
+
+function haversineKm(a: UserCoords, b: UserCoords): number {
+  const R = 6371
+  const toRad = (deg: number) => (deg * Math.PI) / 180
+  const dLat = toRad(b.lat - a.lat)
+  const dLng = toRad(b.lng - a.lng)
+  const lat1 = toRad(a.lat)
+  const lat2 = toRad(b.lat)
+  const x =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(x)))
 }
 
 function formatTime(iso: string): string {

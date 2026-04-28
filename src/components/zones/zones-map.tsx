@@ -180,9 +180,9 @@ export function ZonesMap({ flyTarget }: Props = {}) {
         zoneId={selectedId}
         open={sheetOpen}
         onOpenChange={setSheetOpen}
-        onReport={(id) => {
+        onReport={() => {
           setSheetOpen(false)
-          navigate(`/report?zone=${id}`)
+          navigate("/report")
         }}
       />
     </>

@@ -1,12 +1,14 @@
-import type { HTTPValidationError } from "./types"
+import type { ValidationError } from "./types"
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000"
 
+export type ApiErrorDetail = string | ValidationError[]
+
 export class ApiError extends Error {
   status: number
-  detail?: HTTPValidationError["detail"]
+  detail?: ApiErrorDetail
 
-  constructor(status: number, message: string, detail?: HTTPValidationError["detail"]) {
+  constructor(status: number, message: string, detail?: ApiErrorDetail) {
     super(message)
     this.name = "ApiError"
     this.status = status
@@ -15,8 +17,17 @@ export class ApiError extends Error {
 }
 
 export function apiErrorMessage(err: unknown, fallback = "Something went wrong"): string {
-  if (err instanceof ApiError && err.detail && err.detail.length > 0) {
-    return err.detail.map((d) => d.msg).join(", ")
+  if (err instanceof ApiError) {
+    if (Array.isArray(err.detail) && err.detail.length > 0) {
+      return err.detail
+        .map((d) => (typeof d === "string" ? d : d?.msg))
+        .filter((m): m is string => Boolean(m))
+        .join(", ")
+    }
+    if (typeof err.detail === "string" && err.detail) {
+      return err.detail
+    }
+    return err.message
   }
   if (err instanceof Error) return err.message
   return fallback
@@ -54,9 +65,9 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
   })
 
   if (!response.ok) {
-    let detail: HTTPValidationError["detail"]
+    let detail: ApiErrorDetail | undefined
     try {
-      const errBody = (await response.json()) as HTTPValidationError
+      const errBody = (await response.json()) as { detail?: ApiErrorDetail }
       detail = errBody.detail
     } catch {
       // non-JSON error body; leave detail undefined

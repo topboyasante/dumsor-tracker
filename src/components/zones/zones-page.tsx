@@ -56,8 +56,8 @@ export function ZonesPage() {
     setSheetOpen(true)
   }
 
-  const goToReport = (zoneId?: string) => {
-    navigate(zoneId ? `/report?zone=${zoneId}` : "/report")
+  const goToReport = () => {
+    navigate("/report")
   }
 
   const allZones = useMemo(
@@ -106,9 +106,9 @@ export function ZonesPage() {
         zoneId={selectedZoneId}
         open={sheetOpen}
         onOpenChange={setSheetOpen}
-        onReport={(id) => {
+        onReport={() => {
           setSheetOpen(false)
-          goToReport(id)
+          goToReport()
         }}
       />
 

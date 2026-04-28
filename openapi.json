@@ -847,38 +847,12 @@
             "ReportCreate": {
                 "properties": {
                     "lat": {
-                        "anyOf": [
-                            {
-                                "type": "number"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
+                        "type": "number",
                         "title": "Lat"
                     },
                     "lng": {
-                        "anyOf": [
-                            {
-                                "type": "number"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
+                        "type": "number",
                         "title": "Lng"
-                    },
-                    "zone_id": {
-                        "anyOf": [
-                            {
-                                "type": "string",
-                                "format": "uuid"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "title": "Zone Id"
                     },
                     "status": {
                         "type": "string",
@@ -891,6 +865,8 @@
                 },
                 "type": "object",
                 "required": [
+                    "lat",
+                    "lng",
                     "status"
                 ],
                 "title": "ReportCreate"
