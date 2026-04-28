@@ -401,6 +401,12 @@ function ScheduledOutageBanner({ schedules }: { schedules: ZoneScheduleItem[] })
 }
 
 function ScheduleTimetable({ schedules }: { schedules: ZoneScheduleItem[] }) {
+  const unique = (() => {
+    const byId = new Map<string, ZoneScheduleItem>()
+    for (const s of schedules) byId.set(s.id, s)
+    return Array.from(byId.values())
+  })()
+
   return (
     <div className="flex flex-col gap-3">
       <h4 className="flex items-center gap-1.5 text-sm font-medium">
@@ -408,7 +414,7 @@ function ScheduleTimetable({ schedules }: { schedules: ZoneScheduleItem[] }) {
         Scheduled outage windows for this area
       </h4>
       <ul className="flex flex-col gap-2">
-        {schedules.map((s) => (
+        {unique.map((s) => (
           <li
             key={s.id}
             className="flex flex-col gap-1 rounded-md bg-muted/50 px-3 py-2.5 text-sm"

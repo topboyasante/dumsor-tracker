@@ -60,10 +60,12 @@ export function ZonesPage() {
     navigate("/report")
   }
 
-  const allZones = useMemo(
-    () => zonesQuery.data?.pages.flatMap((p) => p.items) ?? [],
-    [zonesQuery.data]
-  )
+  const allZones = useMemo(() => {
+    const items = zonesQuery.data?.pages.flatMap((p) => p.items) ?? []
+    const byId = new Map<string, ZoneListItem>()
+    for (const z of items) byId.set(z.id, z)
+    return Array.from(byId.values())
+  }, [zonesQuery.data])
 
   const filtered = useMemo(() => {
     const predicate = FILTER_PREDICATE[filter]

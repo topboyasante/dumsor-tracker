@@ -1,3 +1,4 @@
+import { useMemo } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { ArrowLeft, CalendarClock, MapPin } from "lucide-react"
 
@@ -116,17 +117,26 @@ function AffectedZones({
   zones: ScheduleZoneResult[]
   onSelect: (zoneId: string) => void
 }) {
+  const uniqueZones = useMemo(() => {
+    const byKey = new Map<string, ScheduleZoneResult>()
+    for (const z of zones) {
+      const k = z.zone_id ? `id:${z.zone_id}` : `raw:${z.raw_name}`
+      if (!byKey.has(k)) byKey.set(k, z)
+    }
+    return Array.from(byKey.values())
+  }, [zones])
+
   return (
     <section className="flex flex-col gap-3">
       <h2 className="flex items-center gap-1.5 text-sm font-medium">
         <MapPin className="size-4 text-muted-foreground" aria-hidden />
         Affected zones
         <span className="ml-1 text-xs font-normal text-muted-foreground tabular-nums">
-          ({zones.length})
+          ({uniqueZones.length})
         </span>
       </h2>
 
-      {zones.length === 0 ? (
+      {uniqueZones.length === 0 ? (
         <p className="rounded-md bg-muted/40 px-3 py-2.5 text-sm text-muted-foreground">
           No zones in this schedule yet.
         </p>
@@ -134,10 +144,10 @@ function AffectedZones({
         <>
           <Legend />
           <div className="flex flex-wrap gap-1.5">
-          {zones.map((zone) => {
+          {uniqueZones.map((zone) => {
             const inSystem = !!zone.zone_id
             const label = zone.zone_name ?? zone.raw_name
-            const key = zone.zone_id ?? zone.raw_name
+            const key = zone.zone_id ? `id:${zone.zone_id}` : `raw:${zone.raw_name}`
 
             if (inSystem) {
               return (

@@ -87,11 +87,12 @@ export function ZonesMap({ flyTarget }: Props = {}) {
     geo.status === "success" ? [geo.lat, geo.lng] : ACCRA_FALLBACK
   const bounds = useMemo(() => boundsAround(center, SCOPE_RADIUS_METERS), [center])
 
-  const zones = useMemo(
-    () =>
-      (zonesQuery.data?.pages.flatMap((p) => p.items) ?? []).filter(hasCoords),
-    [zonesQuery.data]
-  )
+  const zones = useMemo(() => {
+    const items = (zonesQuery.data?.pages.flatMap((p) => p.items) ?? []).filter(hasCoords)
+    const byId = new Map<string, LocatedZone>()
+    for (const z of items) byId.set(z.id, z)
+    return Array.from(byId.values())
+  }, [zonesQuery.data])
 
   const heatByTone = useMemo(() => {
     const groups: Record<ToneKey, [number, number, number][]> = { dum: [], sor: [], muted: [] }

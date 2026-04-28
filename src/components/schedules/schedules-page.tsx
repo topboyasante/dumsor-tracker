@@ -1,5 +1,6 @@
+import { useEffect, useMemo, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
-import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react"
+import { CalendarDays, ChevronLeft, ChevronRight, MapPin } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
 
 import { AnimatedListItem } from "@/components/ui/animated-list"
@@ -19,12 +20,17 @@ import {
   formatGhanaWindow,
   isWithinWindow,
 } from "@/lib/format-time"
-import { useSchedules } from "@/lib/api"
-import type { ScheduleListItem } from "@/lib/api"
+import { useAllZones, useSchedules, useZone } from "@/lib/api"
+import type { ScheduleListItem, ZoneListItem } from "@/lib/api"
+
+const NEAR_RADIUS_KM = 5
+
+type UserCoords = { lat: number; lng: number }
 
 export function SchedulesPage() {
   const navigate = useNavigate()
   const { data, isLoading, isError, error } = useSchedules()
+  const nearbyScheduleIds = useNearbyScheduleIds()
 
   return (
     <div className="relative min-h-svh bg-background pb-[calc(env(safe-area-inset-bottom)+8rem)]">
@@ -55,6 +61,7 @@ export function SchedulesPage() {
         ) : (
           <ScheduleList
             items={data}
+            nearbyScheduleIds={nearbyScheduleIds}
             onSelect={(id) => navigate(`/schedules/${id}`)}
           />
         )}
@@ -89,18 +96,30 @@ function Header() {
 
 function ScheduleList({
   items,
+  nearbyScheduleIds,
   onSelect,
 }: {
   items: ScheduleListItem[]
+  nearbyScheduleIds: Set<string>
   onSelect: (id: string) => void
 }) {
+  const uniqueItems = useMemo(() => {
+    const byId = new Map<string, ScheduleListItem>()
+    for (const s of items) byId.set(s.id, s)
+    return Array.from(byId.values())
+  }, [items])
+
   return (
     <div className="flex flex-col gap-3">
       <AnimatePresence mode="wait">
         <motion.div className="flex flex-col gap-3">
-          {items.map((schedule, i) => (
+          {uniqueItems.map((schedule, i) => (
             <AnimatedListItem key={schedule.id} delay={i * 0.04}>
-              <ScheduleRow schedule={schedule} onSelect={onSelect} />
+              <ScheduleRow
+                schedule={schedule}
+                affectsYou={nearbyScheduleIds.has(schedule.id)}
+                onSelect={onSelect}
+              />
             </AnimatedListItem>
           ))}
         </motion.div>
@@ -111,9 +130,11 @@ function ScheduleList({
 
 function ScheduleRow({
   schedule,
+  affectsYou,
   onSelect,
 }: {
   schedule: ScheduleListItem
+  affectsYou: boolean
   onSelect: (id: string) => void
 }) {
   const isActive = isWithinWindow(schedule.start_at, schedule.end_at)
@@ -132,9 +153,16 @@ function ScheduleRow({
       className={cn(
         "group flex w-full cursor-pointer flex-col gap-3 rounded-xl border bg-muted/40 p-4",
         "transition-colors hover:border-foreground/20 hover:bg-muted/60",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        affectsYou && "border-amber-500/40 bg-amber-500/5 hover:border-amber-500/60 hover:bg-amber-500/10 dark:border-amber-400/30 dark:bg-amber-400/5"
       )}
     >
+      {affectsYou && (
+        <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-medium tracking-wide text-amber-800 ring-1 ring-inset ring-amber-500/30 dark:text-amber-300 dark:ring-amber-400/30">
+          <MapPin className="size-3" aria-hidden />
+          Affects your area
+        </span>
+      )}
       <header className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
           <PingAvatar active={isActive} />
@@ -193,6 +221,77 @@ function PingAvatar({ active }: { active: boolean }) {
       <span className={cn("size-1.5 rounded-full", dot)} />
     </span>
   )
+}
+
+function useUserPositionPassive(): UserCoords | null {
+  const [pos, setPos] = useState<UserCoords | null>(null)
+
+  useEffect(() => {
+    if (!("geolocation" in navigator) || !("permissions" in navigator)) return
+    let cancelled = false
+
+    navigator.permissions
+      .query({ name: "geolocation" as PermissionName })
+      .then((perm) => {
+        if (cancelled || perm.state !== "granted") return
+        navigator.geolocation.getCurrentPosition(
+          (p) => {
+            if (cancelled) return
+            setPos({ lat: p.coords.latitude, lng: p.coords.longitude })
+          },
+          () => {},
+          { enableHighAccuracy: false, timeout: 5_000, maximumAge: 60_000 }
+        )
+      })
+      .catch(() => {})
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  return pos
+}
+
+function useNearbyScheduleIds(): Set<string> {
+  const userPos = useUserPositionPassive()
+  const allZones = useAllZones()
+
+  const nearestZoneId = useMemo<string | undefined>(() => {
+    if (!userPos || !allZones.data) return undefined
+    const located = allZones.data.pages
+      .flatMap((p) => p.items)
+      .filter(
+        (z): z is ZoneListItem & { lat: number; lng: number } =>
+          typeof z.lat === "number" && typeof z.lng === "number"
+      )
+    let best: { id: string; distanceKm: number } | null = null
+    for (const z of located) {
+      const d = haversineKm(userPos, { lat: z.lat, lng: z.lng })
+      if (!best || d < best.distanceKm) best = { id: z.id, distanceKm: d }
+    }
+    return best && best.distanceKm <= NEAR_RADIUS_KM ? best.id : undefined
+  }, [userPos, allZones.data])
+
+  const userZone = useZone(nearestZoneId)
+
+  return useMemo(
+    () => new Set(userZone.data?.upcoming_schedules.map((s) => s.id) ?? []),
+    [userZone.data]
+  )
+}
+
+function haversineKm(a: UserCoords, b: UserCoords): number {
+  const R = 6371
+  const toRad = (deg: number) => (deg * Math.PI) / 180
+  const dLat = toRad(b.lat - a.lat)
+  const dLng = toRad(b.lng - a.lng)
+  const lat1 = toRad(a.lat)
+  const lat2 = toRad(b.lat)
+  const x =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(x)))
 }
 
 function ListSkeleton() {
