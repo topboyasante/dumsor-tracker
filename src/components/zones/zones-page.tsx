@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { ChevronDown, Loader2, Plus, Rss, Search } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
+import NumberFlow from "@number-flow/react"
 
 import { AnimatedListItem } from "@/components/ui/animated-list"
 
@@ -193,8 +194,9 @@ function StatsRow({
 }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="text-sm font-medium text-muted-foreground tabular-nums">
-        {formatCount(contributions)} contribution{contributions === 1 ? "" : "s"}
+      <span className="inline-flex items-baseline gap-1 text-sm font-medium text-muted-foreground tabular-nums">
+        <NumberFlow value={contributions} />
+        contribution{contributions === 1 ? "" : "s"}
       </span>
       <span className="h-px flex-1 bg-border" aria-hidden />
       <button
@@ -208,11 +210,6 @@ function StatsRow({
       <span className="sr-only">Showing {count} zones</span>
     </div>
   )
-}
-
-function formatCount(n: number): string {
-  if (n >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, "")}K`
-  return String(n)
 }
 
 function ZoneFeed({
