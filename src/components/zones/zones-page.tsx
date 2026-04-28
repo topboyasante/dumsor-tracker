@@ -317,11 +317,7 @@ function ZoneFeed({
     <div className="flex flex-col gap-3">
       <AnimatePresence mode="wait">
         <motion.div key={filter} className="flex flex-col gap-3">
-          {zones.map((zone, i) => (
-            <AnimatedListItem key={zone.id} delay={i * 0.04}>
-              <ZoneCard zone={zone} onSelect={onSelect} />
-            </AnimatedListItem>
-          ))}
+          <ZoneListItems zones={zones} onSelect={onSelect} />
         </motion.div>
       </AnimatePresence>
       {hasNextPage && (
@@ -340,6 +336,35 @@ function ZoneFeed({
         </div>
       )}
     </div>
+  )
+}
+
+function ZoneListItems({
+  zones,
+  onSelect,
+}: {
+  zones: ZoneListItem[]
+  onSelect: (zone: ZoneListItem) => void
+}) {
+  const isFirstRenderRef = useRef(true)
+  const isFirstRender = isFirstRenderRef.current
+
+  useEffect(() => {
+    isFirstRenderRef.current = false
+  }, [])
+
+  return (
+    <>
+      {zones.map((zone, i) => (
+        <AnimatedListItem
+          key={zone.id}
+          delay={isFirstRender ? Math.min(i, 5) * 0.04 : 0}
+          animateEntry={isFirstRender}
+        >
+          <ZoneCard zone={zone} onSelect={onSelect} />
+        </AnimatedListItem>
+      ))}
+    </>
   )
 }
 

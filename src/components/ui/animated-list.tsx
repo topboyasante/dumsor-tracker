@@ -11,16 +11,20 @@ const animations: MotionProps = {
 export function AnimatedListItem({
   children,
   delay = 0,
+  animateEntry = true,
   className,
 }: {
   children: React.ReactNode
   delay?: number
+  animateEntry?: boolean
   className?: string
 }) {
   return (
     <motion.div
-      {...animations}
-      transition={{ ...animations.transition as object, delay }}
+      initial={animateEntry ? animations.initial : false}
+      animate={animations.animate}
+      exit={animations.exit}
+      transition={{ ...(animations.transition as object), delay }}
       layout
       className={cn("w-full", className)}
     >
