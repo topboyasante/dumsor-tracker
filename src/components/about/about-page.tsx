@@ -23,8 +23,8 @@ export function AboutPage() {
             Why this exists
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Power instability — what most people in Ghana call{" "}
-            <span className="font-medium text-foreground">dumsor</span> — cuts
+            Power instability, what most people in Ghana call{" "}
+            <span className="font-medium text-foreground">dumsor</span>, cuts
             off entire neighbourhoods at unpredictable hours. Published load
             management calendars rarely match what's actually happening on the
             ground. <span className="font-medium text-foreground">Odumsor</span>{" "}
@@ -47,7 +47,7 @@ export function AboutPage() {
                   Tap the red button to log{" "}
                   <span className="font-medium text-foreground">Dum</span> (out)
                   or <span className="font-medium text-foreground">Sor</span>{" "}
-                  (on) for your zone. Your location keeps reports honest — you
+                  (on) for your zone. Your location keeps reports honest: you
                   can only log for zones you're inside.
                 </>
               }
@@ -92,7 +92,7 @@ export function AboutPage() {
             <p className="text-sm leading-relaxed text-muted-foreground">
               Schedules trace back to official ECG notices, live status is
               community-verified, and restoration times come from each zone's
-              own outage history. No login, no gatekeeping — anyone can check
+              own outage history. No login, no gatekeeping. Anyone can check
               or contribute, across every major Ghanaian region we cover.
             </p>
           </div>
@@ -116,7 +116,7 @@ export function AboutPage() {
                   Status comes from community reports inside each zone, not a
                   single person's word. We aggregate reports from the last six
                   hours and require multiple agreeing voices before flipping a
-                  zone — false alarms get filtered out.
+                  zone, so false alarms get filtered out.
                 </>
               }
             />
@@ -140,7 +140,7 @@ export function AboutPage() {
                   ECG notices use casual area names that don't always match
                   our records. We compare each name letter by letter against
                   every known zone and only accept a match when the
-                  similarity is high enough — so typos and alternate
+                  similarity is high enough, so typos and alternate
                   spellings reach the right place.
                 </>
               }

@@ -19,7 +19,7 @@ export function ScheduleDetailPage() {
   const navigate = useNavigate()
   const { data, isLoading, isError, error } = useSchedule(id)
 
-  const zones = data?.matched_zones ?? []
+  const zones = data?.areas ?? []
 
   return (
     <div className="relative min-h-svh bg-background pb-[calc(env(safe-area-inset-bottom)+8rem)]">

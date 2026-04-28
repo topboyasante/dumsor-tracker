@@ -199,17 +199,45 @@
                 ],
                 "summary": "List Schedules",
                 "operationId": "list_schedules_api_v1_schedules_get",
+                "parameters": [
+                    {
+                        "name": "region",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "type": "string"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "title": "Region"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Successful Response",
                         "content": {
                             "application/json": {
                                 "schema": {
+                                    "type": "array",
                                     "items": {
                                         "$ref": "#/components/schemas/ScheduleListItem"
                                     },
-                                    "type": "array",
                                     "title": "Response List Schedules Api V1 Schedules Get"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
                                 }
                             }
                         }
@@ -442,6 +470,39 @@
                         }
                     }
                 }
+            },
+            "delete": {
+                "tags": [
+                    "admin"
+                ],
+                "summary": "Delete All Schedules",
+                "operationId": "delete_all_schedules_api_v1_admin_schedules_delete",
+                "parameters": [
+                    {
+                        "name": "x-admin-key",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "title": "X-Admin-Key"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Successful Response"
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HTTPValidationError"
+                                }
+                            }
+                        }
+                    }
+                }
             }
         },
         "/api/v1/admin/schedules/{schedule_id}": {
@@ -475,261 +536,6 @@
                 "responses": {
                     "204": {
                         "description": "Successful Response"
-                    },
-                    "422": {
-                        "description": "Validation Error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/HTTPValidationError"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/admin/groups": {
-            "post": {
-                "tags": [
-                    "admin"
-                ],
-                "summary": "Create Load Group",
-                "operationId": "create_load_group_api_v1_admin_groups_post",
-                "parameters": [
-                    {
-                        "name": "x-admin-key",
-                        "in": "header",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "title": "X-Admin-Key"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/LoadGroupCreate"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "201": {
-                        "description": "Successful Response",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/LoadGroupResponse"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation Error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/HTTPValidationError"
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            "get": {
-                "tags": [
-                    "admin"
-                ],
-                "summary": "List Load Groups",
-                "operationId": "list_load_groups_api_v1_admin_groups_get",
-                "parameters": [
-                    {
-                        "name": "x-admin-key",
-                        "in": "header",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "title": "X-Admin-Key"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Successful Response",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/LoadGroupResponse"
-                                    },
-                                    "title": "Response List Load Groups Api V1 Admin Groups Get"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation Error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/HTTPValidationError"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/admin/groups/{group_id}/areas": {
-            "post": {
-                "tags": [
-                    "admin"
-                ],
-                "summary": "Add Areas To Group",
-                "operationId": "add_areas_to_group_api_v1_admin_groups__group_id__areas_post",
-                "parameters": [
-                    {
-                        "name": "group_id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid",
-                            "title": "Group Id"
-                        }
-                    },
-                    {
-                        "name": "x-admin-key",
-                        "in": "header",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "title": "X-Admin-Key"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/AddAreasRequest"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Successful Response",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/LoadGroupResponse"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation Error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/HTTPValidationError"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/admin/groups/{group_id}": {
-            "delete": {
-                "tags": [
-                    "admin"
-                ],
-                "summary": "Delete Load Group",
-                "operationId": "delete_load_group_api_v1_admin_groups__group_id__delete",
-                "parameters": [
-                    {
-                        "name": "group_id",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "format": "uuid",
-                            "title": "Group Id"
-                        }
-                    },
-                    {
-                        "name": "x-admin-key",
-                        "in": "header",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "title": "X-Admin-Key"
-                        }
-                    }
-                ],
-                "responses": {
-                    "204": {
-                        "description": "Successful Response"
-                    },
-                    "422": {
-                        "description": "Validation Error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/HTTPValidationError"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/api/v1/admin/schedules/rotation": {
-            "post": {
-                "tags": [
-                    "admin"
-                ],
-                "summary": "Generate Rotation",
-                "operationId": "generate_rotation_api_v1_admin_schedules_rotation_post",
-                "parameters": [
-                    {
-                        "name": "x-admin-key",
-                        "in": "header",
-                        "required": true,
-                        "schema": {
-                            "type": "string",
-                            "title": "X-Admin-Key"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/RotationGenerateRequest"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Successful Response",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/RotationGenerateResponse"
-                                }
-                            }
-                        }
                     },
                     "422": {
                         "description": "Validation Error",
@@ -825,22 +631,6 @@
     },
     "components": {
         "schemas": {
-            "AddAreasRequest": {
-                "properties": {
-                    "area_names": {
-                        "items": {
-                            "type": "string"
-                        },
-                        "type": "array",
-                        "title": "Area Names"
-                    }
-                },
-                "type": "object",
-                "required": [
-                    "area_names"
-                ],
-                "title": "AddAreasRequest"
-            },
             "AdminOverview": {
                 "properties": {
                     "reports_today": {
@@ -1013,104 +803,6 @@
                 "type": "object",
                 "title": "HTTPValidationError"
             },
-            "LoadGroupCreate": {
-                "properties": {
-                    "name": {
-                        "type": "string",
-                        "title": "Name"
-                    },
-                    "region": {
-                        "type": "string",
-                        "title": "Region"
-                    }
-                },
-                "type": "object",
-                "required": [
-                    "name",
-                    "region"
-                ],
-                "title": "LoadGroupCreate"
-            },
-            "LoadGroupResponse": {
-                "properties": {
-                    "id": {
-                        "type": "string",
-                        "format": "uuid",
-                        "title": "Id"
-                    },
-                    "name": {
-                        "type": "string",
-                        "title": "Name"
-                    },
-                    "region": {
-                        "type": "string",
-                        "title": "Region"
-                    },
-                    "zone_count": {
-                        "type": "integer",
-                        "title": "Zone Count"
-                    },
-                    "matched_count": {
-                        "type": "integer",
-                        "title": "Matched Count"
-                    },
-                    "zones": {
-                        "items": {
-                            "$ref": "#/components/schemas/LoadGroupZoneResult"
-                        },
-                        "type": "array",
-                        "title": "Zones"
-                    }
-                },
-                "type": "object",
-                "required": [
-                    "id",
-                    "name",
-                    "region",
-                    "zone_count",
-                    "matched_count",
-                    "zones"
-                ],
-                "title": "LoadGroupResponse"
-            },
-            "LoadGroupZoneResult": {
-                "properties": {
-                    "raw_name": {
-                        "type": "string",
-                        "title": "Raw Name"
-                    },
-                    "zone_id": {
-                        "anyOf": [
-                            {
-                                "type": "string",
-                                "format": "uuid"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "title": "Zone Id"
-                    },
-                    "zone_name": {
-                        "anyOf": [
-                            {
-                                "type": "string"
-                            },
-                            {
-                                "type": "null"
-                            }
-                        ],
-                        "title": "Zone Name"
-                    }
-                },
-                "type": "object",
-                "required": [
-                    "raw_name",
-                    "zone_id",
-                    "zone_name"
-                ],
-                "title": "LoadGroupZoneResult"
-            },
             "PaginatedZones": {
                 "properties": {
                     "items": {
@@ -1221,76 +913,22 @@
                 ],
                 "title": "ReportResponse"
             },
-            "RotationGenerateRequest": {
-                "properties": {
-                    "reason": {
-                        "type": "string",
-                        "title": "Reason"
-                    },
-                    "start_date": {
-                        "type": "string",
-                        "format": "date",
-                        "title": "Start Date"
-                    },
-                    "end_date": {
-                        "type": "string",
-                        "format": "date",
-                        "title": "End Date"
-                    },
-                    "starting_group": {
-                        "type": "string",
-                        "title": "Starting Group"
-                    },
-                    "region": {
-                        "type": "string",
-                        "title": "Region"
-                    }
-                },
-                "type": "object",
-                "required": [
-                    "reason",
-                    "start_date",
-                    "end_date",
-                    "starting_group",
-                    "region"
-                ],
-                "title": "RotationGenerateRequest"
-            },
-            "RotationGenerateResponse": {
-                "properties": {
-                    "schedules_created": {
-                        "type": "integer",
-                        "title": "Schedules Created"
-                    },
-                    "region": {
-                        "type": "string",
-                        "title": "Region"
-                    },
-                    "start_date": {
-                        "type": "string",
-                        "format": "date",
-                        "title": "Start Date"
-                    },
-                    "end_date": {
-                        "type": "string",
-                        "format": "date",
-                        "title": "End Date"
-                    }
-                },
-                "type": "object",
-                "required": [
-                    "schedules_created",
-                    "region",
-                    "start_date",
-                    "end_date"
-                ],
-                "title": "RotationGenerateResponse"
-            },
             "ScheduleCreate": {
                 "properties": {
                     "title": {
                         "type": "string",
                         "title": "Title"
+                    },
+                    "region": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Region"
                     },
                     "reason": {
                         "anyOf": [
@@ -1341,6 +979,17 @@
                         "type": "string",
                         "title": "Title"
                     },
+                    "region": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Region"
+                    },
                     "reason": {
                         "anyOf": [
                             {
@@ -1371,6 +1020,7 @@
                 "required": [
                     "id",
                     "title",
+                    "region",
                     "reason",
                     "start_at",
                     "end_at",
@@ -1388,6 +1038,17 @@
                     "title": {
                         "type": "string",
                         "title": "Title"
+                    },
+                    "region": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Region"
                     },
                     "reason": {
                         "anyOf": [
@@ -1415,28 +1076,24 @@
                         "format": "date-time",
                         "title": "Created At"
                     },
-                    "matched_zones": {
+                    "areas": {
                         "items": {
                             "$ref": "#/components/schemas/ScheduleZoneResult"
                         },
                         "type": "array",
-                        "title": "Matched Zones"
-                    },
-                    "unmatched_count": {
-                        "type": "integer",
-                        "title": "Unmatched Count"
+                        "title": "Areas"
                     }
                 },
                 "type": "object",
                 "required": [
                     "id",
                     "title",
+                    "region",
                     "reason",
                     "start_at",
                     "end_at",
                     "created_at",
-                    "matched_zones",
-                    "unmatched_count"
+                    "areas"
                 ],
                 "title": "ScheduleResponse"
             },
@@ -1720,6 +1377,17 @@
                         "type": "string",
                         "title": "Title"
                     },
+                    "region": {
+                        "anyOf": [
+                            {
+                                "type": "string"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "title": "Region"
+                    },
                     "reason": {
                         "anyOf": [
                             {
@@ -1746,6 +1414,7 @@
                 "required": [
                     "id",
                     "title",
+                    "region",
                     "reason",
                     "start_at",
                     "end_at"

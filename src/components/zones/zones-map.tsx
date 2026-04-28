@@ -39,6 +39,12 @@ const TONE_DOT_COLOR: Record<ToneKey, string> = {
   muted: "#475569",
 }
 
+const TONE_DOT_FILL: Record<ToneKey, string> = {
+  dum: "#f87171",
+  sor: "#4ade80",
+  muted: "#94a3b8",
+}
+
 type Gradient = Record<number, string>
 
 const GRADIENTS_LIGHT: Record<ToneKey, Gradient> = {
@@ -140,12 +146,12 @@ export function ZonesMap({ flyTarget }: Props = {}) {
             <CircleMarker
               key={zone.id}
               center={[zone.lat, zone.lng]}
-              radius={4}
+              radius={8}
               pathOptions={{
                 color: TONE_DOT_COLOR[tone],
-                fillColor: "#ffffff",
+                fillColor: TONE_DOT_FILL[tone],
                 fillOpacity: 0.95,
-                weight: 1.5,
+                weight: 2,
               }}
               eventHandlers={{
                 click: () => {
@@ -197,6 +203,8 @@ function HeatLayer({ tone, points }: { tone: ToneKey; points: [number, number, n
       minOpacity: 0.3,
       gradient,
     }).addTo(map)
+    const canvas = (layer as unknown as { _canvas?: HTMLCanvasElement })._canvas
+    if (canvas) canvas.style.pointerEvents = "none"
     return () => {
       map.removeLayer(layer)
     }

@@ -111,12 +111,12 @@ export type ScheduleZoneResult = {
 export type ScheduleResponse = {
   id: string
   title: string
+  region: string | null
   reason: string | null
   start_at: string
   end_at: string
   created_at: string
-  matched_zones: ScheduleZoneResult[]
-  unmatched_count: number
+  areas: ScheduleZoneResult[]
 }
 
 export type AdminOverview = {
