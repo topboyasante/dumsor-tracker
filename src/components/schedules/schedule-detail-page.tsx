@@ -1,11 +1,5 @@
 import { Link, useNavigate, useParams } from "react-router-dom"
-import {
-  ArrowLeft,
-  CalendarClock,
-  ChevronRight,
-  HelpCircle,
-  MapPin,
-} from "lucide-react"
+import { ArrowLeft, CalendarClock, ChevronRight, MapPin } from "lucide-react"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -25,8 +19,7 @@ export function ScheduleDetailPage() {
   const navigate = useNavigate()
   const { data, isLoading, isError, error } = useSchedule(id)
 
-  const matched = data?.matched_zones.filter((z) => z.zone_id) ?? []
-  const unmatched = data?.matched_zones.filter((z) => !z.zone_id) ?? []
+  const zones = data?.matched_zones ?? []
 
   return (
     <div className="relative min-h-svh bg-background pb-[calc(env(safe-area-inset-bottom)+8rem)]">
@@ -59,12 +52,10 @@ export function ScheduleDetailPage() {
 
             <Separator />
 
-            <MatchedZones
-              zones={matched}
+            <AffectedZones
+              zones={zones}
               onSelect={(zoneId) => navigate(`/?zone=${zoneId}`)}
             />
-
-            {unmatched.length > 0 && <UnmatchedZones zones={unmatched} />}
           </>
         ) : null}
       </div>
@@ -118,7 +109,7 @@ function ScheduleHeader({
   )
 }
 
-function MatchedZones({
+function AffectedZones({
   zones,
   onSelect,
 }: {
@@ -137,64 +128,63 @@ function MatchedZones({
 
       {zones.length === 0 ? (
         <p className="rounded-md bg-muted/40 px-3 py-2.5 text-sm text-muted-foreground">
-          No zones in this schedule have been matched to the system yet.
+          No zones in this schedule yet.
         </p>
       ) : (
         <ul className="flex flex-col gap-2">
-          {zones.map((zone) => (
-            <li key={zone.zone_id ?? zone.raw_name}>
-              <button
-                type="button"
-                onClick={() => zone.zone_id && onSelect(zone.zone_id)}
-                className={cn(
-                  "group flex w-full items-center justify-between gap-3 rounded-md bg-muted/40 px-3 py-2.5 text-left text-sm",
-                  "transition-colors hover:bg-muted/70",
-                  "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                )}
-              >
-                <div className="flex min-w-0 flex-col">
-                  <span className="truncate font-medium text-foreground">
-                    {zone.zone_name}
-                  </span>
-                  {zone.zone_name !== zone.raw_name && (
-                    <span className="truncate text-xs text-muted-foreground">
-                      from "{zone.raw_name}"
-                    </span>
+          {zones.map((zone) => {
+            const inSystem = !!zone.zone_id
+            const label = zone.zone_name ?? zone.raw_name
+            return (
+              <li key={zone.zone_id ?? zone.raw_name}>
+                <button
+                  type="button"
+                  disabled={!inSystem}
+                  onClick={() => inSystem && onSelect(zone.zone_id!)}
+                  className={cn(
+                    "group flex w-full items-center justify-between gap-3 rounded-md px-3 py-2.5 text-left text-sm transition-colors",
+                    "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    inSystem
+                      ? "bg-green-500/10 hover:bg-green-500/15"
+                      : "cursor-default bg-muted/40"
                   )}
-                </div>
-                <ChevronRight
-                  className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
-                  aria-hidden
-                />
-              </button>
-            </li>
-          ))}
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span
+                      className={cn(
+                        "size-2 shrink-0 rounded-full",
+                        inSystem ? "bg-green-500" : "bg-slate-400"
+                      )}
+                      aria-hidden
+                    />
+                    <div className="flex min-w-0 flex-col">
+                      <span
+                        className={cn(
+                          "truncate font-medium",
+                          inSystem ? "text-foreground" : "text-muted-foreground"
+                        )}
+                      >
+                        {label}
+                      </span>
+                      {inSystem && zone.zone_name !== zone.raw_name && (
+                        <span className="truncate text-xs text-muted-foreground">
+                          from "{zone.raw_name}"
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  {inSystem && (
+                    <ChevronRight
+                      className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                      aria-hidden
+                    />
+                  )}
+                </button>
+              </li>
+            )
+          })}
         </ul>
       )}
-    </section>
-  )
-}
-
-function UnmatchedZones({ zones }: { zones: ScheduleZoneResult[] }) {
-  return (
-    <section className="flex flex-col gap-2">
-      <h2 className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
-        <HelpCircle className="size-4" aria-hidden />
-        Not in the system yet
-        <span className="ml-1 text-xs font-normal tabular-nums">
-          ({zones.length})
-        </span>
-      </h2>
-      <ul className="flex flex-wrap gap-1.5">
-        {zones.map((zone) => (
-          <li
-            key={zone.raw_name}
-            className="rounded-full border border-dashed border-border bg-muted/20 px-2.5 py-1 text-xs text-muted-foreground"
-          >
-            {zone.raw_name}
-          </li>
-        ))}
-      </ul>
     </section>
   )
 }

@@ -45,9 +45,9 @@ function ErrorFallback({ error, onReset }: { error: Error; onReset: () => void }
   const isDev = import.meta.env.DEV
 
   return (
-    <div className="min-h-svh bg-background">
-      <div className="mx-auto flex w-full max-w-md flex-col px-5 pt-[max(env(safe-area-inset-top),3rem)]">
-        <Empty className="border">
+    <div className="flex min-h-svh items-center justify-center bg-background px-5 py-[max(env(safe-area-inset-top),3rem)]">
+      <div className="w-full max-w-md">
+        <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <AlertTriangle />

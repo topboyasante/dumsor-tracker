@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { Circle, CircleMarker, MapContainer, TileLayer, useMap } from "react-leaflet"
-import { LatLngBounds } from "leaflet"
+import { CircleMarker, MapContainer, TileLayer, useMap } from "react-leaflet"
+import L, { LatLngBounds } from "leaflet"
+import "leaflet.heat"
 import "leaflet/dist/leaflet.css"
 
 import { ZoneDetailDialog } from "./zone-detail-dialog"
@@ -23,16 +24,39 @@ const STATUS_TONE: Record<ZoneStatus, ToneKey> = {
   unknown: "muted",
 }
 
-
-const TONE_STYLE: Record<ToneKey, { color: string; fillOpacity: number; weight: number }> = {
-  dum: { color: "#F50000", fillOpacity: 0.45, weight: 0 },
-  sor: { color: "#22C55E", fillOpacity: 0.45, weight: 0 },
-  muted: { color: "#94A3B8", fillOpacity: 0.4, weight: 0 },
+const STATUS_WEIGHT: Record<ZoneStatus, number> = {
+  confirmed_out: 1,
+  conflicted: 0.85,
+  scheduled_out: 0.7,
+  confirmed_on: 1,
+  unconfirmed: 0.6,
+  unknown: 0.5,
 }
+
+const TONE_DOT_COLOR: Record<ToneKey, string> = {
+  dum: "#7f1d1d",
+  sor: "#166534",
+  muted: "#475569",
+}
+
+type Gradient = Record<number, string>
+
+const GRADIENTS_LIGHT: Record<ToneKey, Gradient> = {
+  dum: { 0.2: "#dc2626", 0.5: "#991b1b", 0.8: "#7f1d1d", 1.0: "#450a0a" },
+  sor: { 0.2: "#16a34a", 0.5: "#15803d", 0.8: "#166534", 1.0: "#052e16" },
+  muted: { 0.2: "#64748b", 0.5: "#475569", 0.8: "#334155", 1.0: "#0f172a" },
+}
+
+const GRADIENTS_DARK: Record<ToneKey, Gradient> = {
+  dum: { 0.2: "#450a0a", 0.5: "#7f1d1d", 0.8: "#991b1b", 1.0: "#b91c1c" },
+  sor: { 0.2: "#052e16", 0.5: "#14532d", 0.8: "#166534", 1.0: "#15803d" },
+  muted: { 0.2: "#0f172a", 0.5: "#1e293b", 0.8: "#334155", 1.0: "#475569" },
+}
+
+const TONE_LAYER_ORDER: ToneKey[] = ["muted", "sor", "dum"]
 
 type LocatedZone = ZoneListItem & { lat: number; lng: number }
 
-const ZONE_RADIUS_METERS = 2500
 const SCOPE_RADIUS_METERS = 4000
 const ACCRA_FALLBACK: [number, number] = [5.6037, -0.187]
 
@@ -62,6 +86,15 @@ export function ZonesMap({ flyTarget }: Props = {}) {
       (zonesQuery.data?.pages.flatMap((p) => p.items) ?? []).filter(hasCoords),
     [zonesQuery.data]
   )
+
+  const heatByTone = useMemo(() => {
+    const groups: Record<ToneKey, [number, number, number][]> = { dum: [], sor: [], muted: [] }
+    for (const zone of zones) {
+      const tone = STATUS_TONE[zone.status]
+      groups[tone].push([zone.lat, zone.lng, STATUS_WEIGHT[zone.status]])
+    }
+    return groups
+  }, [zones])
 
   if (geo.status === "loading" || zonesQuery.isLoading) {
     return <Skeleton className="h-full w-full" />
@@ -98,16 +131,31 @@ export function ZonesMap({ flyTarget }: Props = {}) {
         />
         <FitToBounds bounds={bounds} />
         {flyTarget && <FlyToZone lat={flyTarget.lat} lng={flyTarget.lng} />}
-        {zones.map((zone) => (
-          <ZoneCircle
-            key={zone.id}
-            zone={zone}
-            onClick={() => {
-              setSelectedId(zone.id)
-              setSheetOpen(true)
-            }}
-          />
+        {TONE_LAYER_ORDER.map((tone) => (
+          <HeatLayer key={tone} tone={tone} points={heatByTone[tone]} />
         ))}
+        {zones.map((zone) => {
+          const tone = STATUS_TONE[zone.status]
+          return (
+            <CircleMarker
+              key={zone.id}
+              center={[zone.lat, zone.lng]}
+              radius={4}
+              pathOptions={{
+                color: TONE_DOT_COLOR[tone],
+                fillColor: "#ffffff",
+                fillOpacity: 0.95,
+                weight: 1.5,
+              }}
+              eventHandlers={{
+                click: () => {
+                  setSelectedId(zone.id)
+                  setSheetOpen(true)
+                },
+              }}
+            />
+          )
+        })}
         {geo.status === "success" && (
           <CircleMarker
             center={center}
@@ -135,23 +183,26 @@ export function ZonesMap({ flyTarget }: Props = {}) {
   )
 }
 
-function ZoneCircle({ zone, onClick }: { zone: LocatedZone; onClick: () => void }) {
-  const tone = STATUS_TONE[zone.status]
-  const style = TONE_STYLE[tone]
+function HeatLayer({ tone, points }: { tone: ToneKey; points: [number, number, number][] }) {
+  const map = useMap()
+  const theme = useResolvedTheme()
 
-  return (
-    <Circle
-      center={[zone.lat, zone.lng]}
-      radius={ZONE_RADIUS_METERS}
-      pathOptions={{
-        color: style.color,
-        fillColor: style.color,
-        fillOpacity: style.fillOpacity,
-        weight: style.weight,
-      }}
-      eventHandlers={{ click: onClick }}
-    />
-  )
+  useEffect(() => {
+    if (points.length === 0) return
+    const gradient = theme === "dark" ? GRADIENTS_DARK[tone] : GRADIENTS_LIGHT[tone]
+    const layer = L.heatLayer(points, {
+      radius: 50,
+      blur: 32,
+      maxZoom: 15,
+      minOpacity: 0.3,
+      gradient,
+    }).addTo(map)
+    return () => {
+      map.removeLayer(layer)
+    }
+  }, [map, points, tone, theme])
+
+  return null
 }
 
 function FitToBounds({ bounds }: { bounds: LatLngBounds }) {

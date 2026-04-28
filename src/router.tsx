@@ -50,6 +50,13 @@ export const router = createBrowserRouter([
         },
       },
       {
+        path: "about",
+        lazy: async () => {
+          const { default: About } = await import("@/routes/about")
+          return { Component: About }
+        },
+      },
+      {
         path: "*",
         element: <RouteError />,
       },

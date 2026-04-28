@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import { Loader2, MapPin, Power, PowerOff, Target, X } from "lucide-react"
 import { sileo } from "sileo"
@@ -28,7 +28,22 @@ import type { ReportStatus } from "@/lib/api"
 import { cn } from "@/lib/utils"
 
 const NO_ZONE = "__none__"
-const PRESENCE_THRESHOLD_KM = 2
+
+const GHANA_BOUNDS = {
+  latMin: 4.5,
+  latMax: 11.2,
+  lngMin: -3.3,
+  lngMax: 1.2,
+}
+
+function isInGhana(lat: number, lng: number): boolean {
+  return (
+    lat >= GHANA_BOUNDS.latMin &&
+    lat <= GHANA_BOUNDS.latMax &&
+    lng >= GHANA_BOUNDS.lngMin &&
+    lng <= GHANA_BOUNDS.lngMax
+  )
+}
 
 type Coords = { lat: number; lng: number }
 
@@ -46,34 +61,39 @@ export function Report() {
   const [geoError, setGeoError] = useState<string | null>(null)
   const [geoLoading, setGeoLoading] = useState(false)
   const [conflictOpen, setConflictOpen] = useState(false)
-  const [presenceOpen, setPresenceOpen] = useState(false)
   const [successStatus, setSuccessStatus] = useState<ReportStatus | null>(null)
-  const [userPosition, setUserPosition] = useState<Coords | null>(null)
+  const outsideGhanaToastRef = useRef(false)
+
+  const flagOutsideGhana = () => {
+    if (outsideGhanaToastRef.current) return
+    outsideGhanaToastRef.current = true
+    sileo.error({
+      title: "You're outside Ghana",
+      description:
+        "You can only contribute to the system from inside Ghana.",
+    })
+  }
 
   useEffect(() => {
-    if (!("geolocation" in navigator)) return
+    if (!("geolocation" in navigator) || !("permissions" in navigator)) return
     let cancelled = false
 
-    const getPosition = () => {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          if (cancelled) return
-          setUserPosition({ lat: pos.coords.latitude, lng: pos.coords.longitude })
-        },
-        () => {},
-        { enableHighAccuracy: false, timeout: 5_000, maximumAge: 60_000 }
-      )
-    }
-
-    if ("permissions" in navigator) {
-      navigator.permissions
-        .query({ name: "geolocation" as PermissionName })
-        .then((perm) => {
-          if (cancelled || perm.state !== "granted") return
-          getPosition()
-        })
-        .catch(() => {})
-    }
+    navigator.permissions
+      .query({ name: "geolocation" as PermissionName })
+      .then((perm) => {
+        if (cancelled || perm.state !== "granted") return
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            if (cancelled) return
+            if (!isInGhana(pos.coords.latitude, pos.coords.longitude)) {
+              flagOutsideGhana()
+            }
+          },
+          () => {},
+          { enableHighAccuracy: false, timeout: 5_000, maximumAge: 60_000 }
+        )
+      })
+      .catch(() => {})
 
     return () => {
       cancelled = true
@@ -84,26 +104,33 @@ export function Report() {
 
   const closeAndGoHome = () => navigate("/")
 
-  const useMyLocation = () => {
-    if (!("geolocation" in navigator)) {
-      setGeoError("Geolocation is not supported on this device")
-      return
-    }
+  const requestPosition = (): Promise<Coords> =>
+    new Promise((resolve, reject) => {
+      if (!("geolocation" in navigator)) {
+        reject(new Error("Geolocation is not supported on this device"))
+        return
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+        (err) => reject(new Error(err.message || "Couldn't get your location")),
+        { enableHighAccuracy: true, timeout: 10_000 }
+      )
+    })
+
+  const useMyLocation = async () => {
     setGeoError(null)
     setGeoLoading(true)
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const next = { lat: pos.coords.latitude, lng: pos.coords.longitude }
-        setCoords(next)
-        setUserPosition(next)
-        setGeoLoading(false)
-      },
-      (err) => {
-        setGeoError(err.message || "Couldn't get your location")
-        setGeoLoading(false)
-      },
-      { enableHighAccuracy: true, timeout: 10_000 }
-    )
+    try {
+      const next = await requestPosition()
+      setCoords(next)
+      if (!isInGhana(next.lat, next.lng)) {
+        flagOutsideGhana()
+      }
+    } catch (err) {
+      setGeoError(err instanceof Error ? err.message : "Couldn't get your location")
+    } finally {
+      setGeoLoading(false)
+    }
   }
 
   const hasZone = zoneId !== NO_ZONE
@@ -140,15 +167,6 @@ export function Report() {
     return null
   }, [hasZone, status, reportCounts])
 
-  const presenceConflict = useMemo<{ distanceKm: number } | null>(() => {
-    if (!hasZone || !userPosition) return null
-    const zoneLat = selectedZone?.lat ?? zoneDetail.data?.lat
-    const zoneLng = selectedZone?.lng ?? zoneDetail.data?.lng
-    if (zoneLat == null || zoneLng == null) return null
-    const distanceKm = haversineKm(userPosition, { lat: zoneLat, lng: zoneLng })
-    return distanceKm > PRESENCE_THRESHOLD_KM ? { distanceKm } : null
-  }, [hasZone, userPosition, selectedZone, zoneDetail.data])
-
   const submit = () => {
     submitReport.mutate(
       {
@@ -181,24 +199,11 @@ export function Report() {
       setConflictOpen(true)
       return
     }
-    if (presenceConflict) {
-      setPresenceOpen(true)
-      return
-    }
     submit()
   }
 
   const confirmConflict = () => {
     setConflictOpen(false)
-    if (presenceConflict) {
-      setPresenceOpen(true)
-      return
-    }
-    submit()
-  }
-
-  const confirmPresence = () => {
-    setPresenceOpen(false)
     submit()
   }
 
@@ -351,49 +356,6 @@ export function Report() {
         </div>
       </div>
 
-      <AlertDialog open={presenceOpen} onOpenChange={setPresenceOpen}>
-        <AlertDialogContent className="data-[size=default]:max-w-[calc(100%-1.5rem)] data-[size=default]:sm:max-w-md">
-          <AlertDialogHeader>
-            <AlertDialogTitle className="font-serif text-2xl font-normal tracking-tight">
-              You're not nearby
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              You look about{" "}
-              <span className="font-medium text-foreground">
-                {presenceConflict ? formatDistance(presenceConflict.distanceKm) : ""}
-              </span>{" "}
-              from {selectedZone?.name ?? "this zone"}. Are you sure the lights are{" "}
-              <span
-                className={cn(
-                  "font-medium",
-                  status === "out"
-                    ? "text-red-600 dark:text-red-500"
-                    : "text-emerald-600 dark:text-emerald-500"
-                )}
-              >
-                {status === "out" ? "off" : "on"}
-              </span>{" "}
-              there?
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Never mind</AlertDialogCancel>
-            <AlertDialogAction
-              variant="ghost"
-              onClick={confirmPresence}
-              className={cn(
-                "text-white",
-                status === "out"
-                  ? "bg-red-600 hover:bg-red-700"
-                  : "bg-emerald-600 hover:bg-emerald-700"
-              )}
-            >
-              Yes, log it anyway
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
       <AlertDialog open={conflictOpen} onOpenChange={setConflictOpen}>
         <AlertDialogContent className="data-[size=default]:max-w-[calc(100%-1.5rem)] data-[size=default]:sm:max-w-md">
           <AlertDialogHeader>
@@ -479,25 +441,6 @@ function formatStamp(d: Date): { date: string; time: string } {
     date: `${day}${ordinal(day)} ${month}, ${year}`,
     time: `${hours12}:${minutes}${meridiem}`,
   }
-}
-
-function haversineKm(a: Coords, b: Coords): number {
-  const R = 6371
-  const toRad = (deg: number) => (deg * Math.PI) / 180
-  const dLat = toRad(b.lat - a.lat)
-  const dLng = toRad(b.lng - a.lng)
-  const lat1 = toRad(a.lat)
-  const lat2 = toRad(b.lat)
-  const x =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2
-  return 2 * R * Math.asin(Math.min(1, Math.sqrt(x)))
-}
-
-function formatDistance(km: number): string {
-  if (km < 1) return `${Math.round(km * 1000)}m`
-  if (km < 10) return `${km.toFixed(1)}km`
-  return `${Math.round(km)}km`
 }
 
 function ordinal(n: number): string {

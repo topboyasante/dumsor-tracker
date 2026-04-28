@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { useNavigate, useSearchParams } from "react-router-dom"
+import { Link, useNavigate, useSearchParams } from "react-router-dom"
 
 import { ChevronDown, Loader2, Plus, Rss, Search } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
@@ -127,7 +127,11 @@ export function ZonesPage() {
 function Header({ onSearchClick }: { onSearchClick: () => void }) {
   return (
     <header className="flex flex-col items-start gap-4">
-      <div className="flex items-center gap-2">
+      <Link
+        to="/about"
+        aria-label="About Odumsor"
+        className="-mx-1 inline-flex items-center gap-2 rounded-md px-1 py-0.5 transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+      >
         <span className="relative inline-flex size-8 items-center justify-center" aria-hidden>
           <span className="absolute inset-0 rounded-full bg-brand/10" />
           <span className="absolute inset-1.5 rounded-full bg-brand/20" />
@@ -136,7 +140,7 @@ function Header({ onSearchClick }: { onSearchClick: () => void }) {
         <h1 className="font-serif text-[34px] leading-8 tracking-tight text-foreground">
           Odumsor
         </h1>
-      </div>
+      </Link>
       <button
         type="button"
         onClick={onSearchClick}
