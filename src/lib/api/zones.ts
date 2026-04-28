@@ -1,3 +1,4 @@
+import { useEffect } from "react"
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query"
 
 import { apiFetch } from "./client"
@@ -45,6 +46,19 @@ export function useZones(limit: number = DEFAULT_LIMIT) {
     initialPageParam: 1,
     getNextPageParam: (last) => (last.page < last.pages ? last.page + 1 : undefined),
   })
+}
+
+export function useAllZones(limit: number = DEFAULT_LIMIT) {
+  const query = useZones(limit)
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = query
+
+  useEffect(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      void fetchNextPage()
+    }
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage])
+
+  return query
 }
 
 export function useZonesPage(page: number = 1, limit: number = DEFAULT_LIMIT) {

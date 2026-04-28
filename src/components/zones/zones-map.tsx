@@ -7,7 +7,7 @@ import "leaflet/dist/leaflet.css"
 import { ZoneDetailDialog } from "./zone-detail-dialog"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useZones } from "@/lib/api"
+import { useAllZones } from "@/lib/api"
 import type { ZoneListItem, ZoneStatus } from "@/lib/api"
 import { useGeolocation } from "@/lib/use-geolocation"
 import { useResolvedTheme } from "@/lib/use-resolved-theme"
@@ -47,7 +47,7 @@ type Props = {
 
 export function ZonesMap({ flyTarget }: Props = {}) {
   const navigate = useNavigate()
-  const zonesQuery = useZones()
+  const zonesQuery = useAllZones()
   const geo = useGeolocation()
   const theme = useResolvedTheme()
   const [selectedId, setSelectedId] = useState<string>()

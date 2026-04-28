@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react"
 
 import { BottomNav } from "@/components/zones/bottom-nav"
 import { ZonesMap } from "@/components/zones/zones-map"
-import { useZones } from "@/lib/api"
+import { useAllZones } from "@/lib/api"
 import type { ZoneListItem, ZoneStatus } from "@/lib/api"
 
 type LocatedZone = ZoneListItem & { lat: number; lng: number }
@@ -31,7 +31,7 @@ function hasCoords(zone: ZoneListItem): zone is LocatedZone {
 }
 
 export function MapRoute() {
-  const zonesQuery = useZones()
+  const zonesQuery = useAllZones()
   const [navIndex, setNavIndex] = useState<number | null>(null)
   const [flyTarget, setFlyTarget] = useState<{ lat: number; lng: number } | null>(null)
 
