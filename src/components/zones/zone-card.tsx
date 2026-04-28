@@ -37,6 +37,12 @@ const SEVERITY: Record<
     dot: "bg-muted-foreground",
     headline: "text-foreground",
   },
+  scheduled_out: {
+    label: "Scheduled outage",
+    tone: "text-red-700 dark:text-red-400",
+    dot: "bg-red-500",
+    headline: "text-red-700 dark:text-red-400",
+  },
 }
 
 const STATUS_BLURB: Record<ZoneStatus, string> = {
@@ -45,6 +51,7 @@ const STATUS_BLURB: Record<ZoneStatus, string> = {
   unconfirmed: "One report received, awaiting confirmation.",
   confirmed_on: "Power has been restored according to the latest reports.",
   unknown: "No recent activity. Be the first to report.",
+  scheduled_out: "ECG load management is in effect for this area.",
 }
 
 function formatRelative(iso: string | null): string {

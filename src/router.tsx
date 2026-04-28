@@ -29,6 +29,20 @@ export const router = createBrowserRouter([
         },
       },
       {
+        path: "schedules",
+        lazy: async () => {
+          const { default: Schedules } = await import("@/routes/schedules")
+          return { Component: Schedules }
+        },
+      },
+      {
+        path: "schedules/:id",
+        lazy: async () => {
+          const { default: ScheduleDetail } = await import("@/routes/schedule-detail")
+          return { Component: ScheduleDetail }
+        },
+      },
+      {
         path: "*",
         element: <RouteError />,
       },

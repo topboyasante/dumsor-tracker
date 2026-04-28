@@ -16,6 +16,7 @@ type ToneKey = "dum" | "sor" | "muted"
 
 const STATUS_TONE: Record<ZoneStatus, ToneKey> = {
   confirmed_out: "dum",
+  scheduled_out: "dum",
   conflicted: "dum",
   confirmed_on: "sor",
   unconfirmed: "muted",

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { useNavigate, useSearchParams } from "react-router-dom"
+
 import { ChevronDown, Loader2, Plus, Rss, Search } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
 import NumberFlow from "@number-flow/react"
@@ -34,18 +35,20 @@ const FILTERS: { id: Filter; label: string }[] = [
 
 const FILTER_PREDICATE: Record<Filter, (s: ZoneStatus) => boolean> = {
   all: () => true,
-  out: (s) => s === "confirmed_out" || s === "conflicted",
+  out: (s) => s === "confirmed_out" || s === "conflicted" || s === "scheduled_out",
   on: (s) => s === "confirmed_on",
   unconfirmed: (s) => s === "unconfirmed",
 }
 
 export function ZonesPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const deepLinkedZoneId = searchParams.get("zone") ?? undefined
   const zonesQuery = useZones()
 
   const [filter, setFilter] = useState<Filter>("all")
-  const [selectedZoneId, setSelectedZoneId] = useState<string | undefined>()
-  const [sheetOpen, setSheetOpen] = useState(false)
+  const [selectedZoneId, setSelectedZoneId] = useState<string | undefined>(deepLinkedZoneId)
+  const [sheetOpen, setSheetOpen] = useState(Boolean(deepLinkedZoneId))
   const [searchOpen, setSearchOpen] = useState(false)
 
   const openZone = (id: string) => {

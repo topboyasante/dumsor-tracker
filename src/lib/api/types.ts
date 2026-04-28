@@ -4,6 +4,7 @@ export type ZoneStatus =
   | "confirmed_out"
   | "confirmed_on"
   | "conflicted"
+  | "scheduled_out"
 
 export type ReportStatus = "on" | "out"
 
@@ -69,6 +70,14 @@ export type FeedEntry = {
   label: string
 }
 
+export type ZoneScheduleItem = {
+  id: string
+  title: string
+  reason: string | null
+  start_at: string
+  end_at: string
+}
+
 export type ZoneDetailResponse = {
   id: string
   name: string
@@ -79,8 +88,35 @@ export type ZoneDetailResponse = {
   outage_started_at: string | null
   eta: ETAResult | null
   feed: FeedEntry[]
+  upcoming_schedules: ZoneScheduleItem[]
   lat?: number | null
   lng?: number | null
+}
+
+export type ScheduleListItem = {
+  id: string
+  title: string
+  reason: string | null
+  start_at: string
+  end_at: string
+  zone_count: number
+}
+
+export type ScheduleZoneResult = {
+  raw_name: string
+  zone_id: string | null
+  zone_name: string | null
+}
+
+export type ScheduleResponse = {
+  id: string
+  title: string
+  reason: string | null
+  start_at: string
+  end_at: string
+  created_at: string
+  matched_zones: ScheduleZoneResult[]
+  unmatched_count: number
 }
 
 export type ValidationError = {

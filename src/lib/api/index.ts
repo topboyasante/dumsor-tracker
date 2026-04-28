@@ -1,4 +1,5 @@
 export * from "./client"
 export * from "./reports"
+export * from "./schedules"
 export * from "./types"
 export * from "./zones"

@@ -8,6 +8,7 @@ const STATUS_LABEL: Record<ZoneStatus, string> = {
   confirmed_out: "Power out",
   confirmed_on: "Power on",
   conflicted: "Conflicting reports",
+  scheduled_out: "Scheduled outage",
 }
 
 const STATUS_STYLES: Record<ZoneStatus, string> = {
@@ -21,6 +22,8 @@ const STATUS_STYLES: Record<ZoneStatus, string> = {
     "bg-orange-500/10 text-orange-700 dark:text-orange-400 [&>span]:bg-orange-500",
   unknown:
     "bg-muted text-muted-foreground [&>span]:bg-muted-foreground",
+  scheduled_out:
+    "bg-red-500/10 text-red-700 dark:text-red-400 [&>span]:bg-red-500",
 }
 
 type Props = {

@@ -1,4 +1,4 @@
-import { Activity, Clock, MapPin, Plus, Power, Timer, TrendingUp } from "lucide-react"
+import { Activity, CalendarClock, CalendarDays, Clock, MapPin, Plus, Power, Timer, TrendingUp } from "lucide-react"
 import { AnimatePresence } from "motion/react"
 
 import { StatusBadge } from "./status-badge"
@@ -16,8 +16,9 @@ import { Separator } from "@/components/ui/separator"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { findActiveWindow, formatGhanaClock, formatGhanaDate } from "@/lib/format-time"
 import { useZone } from "@/lib/api"
-import type { ETAResult, FeedEntry, ZoneStatus } from "@/lib/api"
+import type { ETAResult, FeedEntry, ZoneScheduleItem, ZoneStatus } from "@/lib/api"
 
 type Props = {
   zoneId: string | undefined
@@ -61,6 +62,10 @@ export function ZoneDetailDialog({ zoneId, open, onOpenChange, onReport }: Props
             <Separator />
 
             <div className="flex flex-col gap-6 px-5 sm:px-6 py-5">
+              {data.status === "scheduled_out" && (
+                <ScheduledOutageBanner schedules={data.upcoming_schedules} />
+              )}
+
               <Stats
                 status={data.status}
                 lastReportAt={data.last_report_at}
@@ -68,11 +73,17 @@ export function ZoneDetailDialog({ zoneId, open, onOpenChange, onReport }: Props
                 feed={data.feed}
               />
 
-              {data.eta ? (
-                <ETACard eta={data.eta} />
-              ) : isActiveOutage(data.status, data.outage_started_at) ? (
-                <ETAEmpty />
-              ) : null}
+              {data.status !== "scheduled_out" && (
+                data.eta ? (
+                  <ETACard eta={data.eta} />
+                ) : isActiveOutage(data.status, data.outage_started_at) ? (
+                  <ETAEmpty />
+                ) : null
+              )}
+
+              {data.upcoming_schedules.length > 0 && (
+                <ScheduleTimetable schedules={data.upcoming_schedules} />
+              )}
 
               <FeedSection feed={data.feed} />
             </div>
@@ -107,16 +118,17 @@ function Stats({
   feed: FeedEntry[]
 }) {
   const isOn = status === "confirmed_on"
+  const isScheduled = status === "scheduled_out"
   const lightsOnSince = isOn ? mostRecentOnReport(feed) : null
 
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className={cn("grid gap-3", isScheduled ? "grid-cols-1" : "grid-cols-2")}>
       <StatTile
         icon={<Clock className="size-3.5" />}
         label="Last report"
         value={lastReportAt ? formatTime(lastReportAt) : "—"}
       />
-      {isOn ? (
+      {isScheduled ? null : isOn ? (
         <StatTile
           icon={<Power className="size-3.5" />}
           label="Lights on since"
@@ -308,6 +320,63 @@ function FeedSection({ feed }: { feed: FeedEntry[] }) {
           </AnimatePresence>
         </ul>
       )}
+    </div>
+  )
+}
+
+function ScheduledOutageBanner({ schedules }: { schedules: ZoneScheduleItem[] }) {
+  const active = findActiveWindow(schedules)
+
+  return (
+    <div className="flex flex-col gap-2 rounded-lg border border-red-500/20 bg-red-500/5 p-4 text-red-900 dark:text-red-300">
+      <h4 className="flex items-center gap-1.5 text-sm font-medium">
+        <CalendarClock className="size-4" aria-hidden />
+        Scheduled outage in progress
+      </h4>
+      {active ? (
+        <p className="text-xs leading-relaxed">
+          Power expected to return by{" "}
+          <span className="font-semibold tabular-nums">
+            {formatGhanaClock(active.end_at)}
+          </span>
+          .
+        </p>
+      ) : (
+        <p className="text-xs leading-relaxed">
+          ECG load management is in effect for this area.
+        </p>
+      )}
+    </div>
+  )
+}
+
+function ScheduleTimetable({ schedules }: { schedules: ZoneScheduleItem[] }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <h4 className="flex items-center gap-1.5 text-sm font-medium">
+        <CalendarDays className="size-4 text-muted-foreground" aria-hidden />
+        Scheduled outage windows for this area
+      </h4>
+      <ul className="flex flex-col gap-2">
+        {schedules.map((s) => (
+          <li
+            key={s.id}
+            className="flex flex-col gap-1 rounded-md bg-muted/50 px-3 py-2.5 text-sm"
+          >
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="font-medium tabular-nums">
+                {formatGhanaDate(s.start_at)}
+              </span>
+              <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                {formatGhanaClock(s.start_at)} – {formatGhanaClock(s.end_at)}
+              </span>
+            </div>
+            {s.reason && (
+              <p className="text-xs text-muted-foreground">{s.reason}</p>
+            )}
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

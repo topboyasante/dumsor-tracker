@@ -1,10 +1,11 @@
 import { Link, useLocation } from "react-router-dom"
-import { Map as MapIcon, Rss } from "lucide-react"
+import { CalendarDays, Map as MapIcon, Rss } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
 const ITEMS = [
   { to: "/", label: "Feed", icon: Rss },
+  { to: "/schedules", label: "Schedules", icon: CalendarDays },
   { to: "/map", label: "Maps", icon: MapIcon },
 ]
 
@@ -14,10 +15,14 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Primary navigation"
-      className="fixed bottom-0 left-1/2 z-30 flex w-full max-w-md -translate-x-1/2 items-center justify-center gap-16 border-t border-border bg-background/95 px-4 pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] backdrop-blur"
+      className="fixed bottom-0 left-1/2 z-30 flex w-full max-w-md -translate-x-1/2 items-center justify-center gap-12 border-t border-border bg-background/95 px-4 pt-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] backdrop-blur"
     >
       {ITEMS.map((item) => {
-        const active = location.pathname === item.to
+        const active =
+          item.to === "/"
+            ? location.pathname === "/"
+            : location.pathname === item.to ||
+              location.pathname.startsWith(`${item.to}/`)
         const Icon = item.icon
         return (
           <Link
