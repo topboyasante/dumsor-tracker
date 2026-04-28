@@ -119,6 +119,74 @@ export type ScheduleResponse = {
   unmatched_count: number
 }
 
+export type AdminOverview = {
+  reports_today: number
+  active_zones: number
+  confirmed_out_zones: number
+  most_active_zones: Record<string, unknown>[]
+  avg_outage_duration_min: number | null
+}
+
+export type AdminZoneItem = {
+  id: string
+  name: string
+  region: string
+  status: ZoneStatus
+  report_count: number
+  is_suppressed: boolean
+}
+
+export type ZoneSuppressRequest = {
+  is_suppressed: boolean
+}
+
+export type ScheduleCreate = {
+  title: string
+  reason?: string | null
+  start_at: string
+  end_at: string
+  area_names: string[]
+}
+
+export type RotationGenerateRequest = {
+  reason: string
+  start_date: string
+  end_date: string
+  starting_group: string
+  region: string
+}
+
+export type RotationGenerateResponse = {
+  schedules_created: number
+  region: string
+  start_date: string
+  end_date: string
+}
+
+export type LoadGroupCreate = {
+  name: string
+  region: string
+}
+
+export type LoadGroupZoneResult = {
+  raw_name: string
+  zone_id: string | null
+  zone_name: string | null
+}
+
+export type LoadGroupResponse = {
+  id: string
+  name: string
+  region: string
+  zone_count: number
+  matched_count: number
+  zones: LoadGroupZoneResult[]
+}
+
+export type AddAreasRequest = {
+  area_names: string[]
+}
+
 export type ValidationError = {
   loc: (string | number)[]
   msg: string

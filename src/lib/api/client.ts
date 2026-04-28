@@ -19,6 +19,7 @@ type RequestOptions = {
   query?: Record<string, string | number | boolean | undefined>
   body?: unknown
   signal?: AbortSignal
+  headers?: Record<string, string>
 }
 
 function buildUrl(path: string, query?: RequestOptions["query"]): string {
@@ -32,13 +33,16 @@ function buildUrl(path: string, query?: RequestOptions["query"]): string {
 }
 
 export async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = "GET", query, body, signal } = options
+  const { method = "GET", query, body, signal, headers } = options
+
+  const finalHeaders: Record<string, string> = { ...(headers ?? {}) }
+  if (body !== undefined) finalHeaders["Content-Type"] = "application/json"
 
   const response = await fetch(buildUrl(path, query), {
     method,
     signal,
-    headers: body ? { "Content-Type": "application/json" } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
+    headers: Object.keys(finalHeaders).length > 0 ? finalHeaders : undefined,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
   })
 
   if (!response.ok) {
@@ -51,6 +55,10 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
     }
     throw new ApiError(response.status, `Request failed: ${response.status}`, detail)
   }
+
+  if (response.status === 204) return undefined as T
+  const contentLength = response.headers.get("content-length")
+  if (contentLength === "0") return undefined as T
 
   return response.json() as Promise<T>
 }

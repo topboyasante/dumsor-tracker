@@ -43,6 +43,13 @@ export const router = createBrowserRouter([
         },
       },
       {
+        path: "boba",
+        lazy: async () => {
+          const { default: Boba } = await import("@/routes/boba")
+          return { Component: Boba }
+        },
+      },
+      {
         path: "*",
         element: <RouteError />,
       },
