@@ -158,10 +158,3 @@
   padding-right: max(env(safe-area-inset-right), 0px);
 }
 
-.zone-circle-blend {
-  mix-blend-mode: color-burn;
-}
-
-.dark .zone-circle-blend {
-  mix-blend-mode: plus-lighter;
-}

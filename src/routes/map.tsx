@@ -19,9 +19,9 @@ const STATUS_ORDER: Record<ZoneStatus, number> = {
 const STATUS_COLOR: Record<ZoneStatus, string> = {
   confirmed_out: "#F50000",
   conflicted: "#F50000",
-  confirmed_on: "#F0F300",
-  unconfirmed: "#94a3b8",
-  unknown: "#94a3b8",
+  confirmed_on: "#22C55E",
+  unconfirmed: "#94A3B8",
+  unknown: "#94A3B8",
 }
 
 function hasCoords(zone: ZoneListItem): zone is LocatedZone {

@@ -24,9 +24,9 @@ const STATUS_TONE: Record<ZoneStatus, ToneKey> = {
 
 
 const TONE_STYLE: Record<ToneKey, { color: string; fillOpacity: number; weight: number }> = {
-  dum: { color: "#F50000", fillOpacity: 1, weight: 0 },
-  sor: { color: "#22C55E", fillOpacity: 1, weight: 0 },
-  muted: { color: "#94A3B8", fillOpacity: 0.5, weight: 0 },
+  dum: { color: "#F50000", fillOpacity: 0.45, weight: 0 },
+  sor: { color: "#22C55E", fillOpacity: 0.45, weight: 0 },
+  muted: { color: "#94A3B8", fillOpacity: 0.4, weight: 0 },
 }
 
 type LocatedZone = ZoneListItem & { lat: number; lng: number }
@@ -147,7 +147,6 @@ function ZoneCircle({ zone, onClick }: { zone: LocatedZone; onClick: () => void 
         fillColor: style.color,
         fillOpacity: style.fillOpacity,
         weight: style.weight,
-        className: "zone-circle-blend",
       }}
       eventHandlers={{ click: onClick }}
     />
