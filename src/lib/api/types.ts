@@ -47,6 +47,7 @@ export type ZoneSearchResult = {
 export type PaginatedZones = {
   items: ZoneListItem[]
   total: number
+  total_reports: number
   page: number
   limit: number
   pages: number

@@ -69,10 +69,7 @@ export function ZonesPage() {
   }, [allZones, filter])
 
   const total = zonesQuery.data?.pages[0]?.total ?? 0
-  const totalContributions = useMemo(
-    () => allZones.reduce((sum, z) => sum + (z.last_report_at ? 1 : 0), 0),
-    [allZones]
-  )
+  const totalContributions = zonesQuery.data?.pages[0]?.total_reports ?? 0
 
   return (
     <div className="relative min-h-svh bg-background pb-[calc(env(safe-area-inset-bottom)+8rem)]">

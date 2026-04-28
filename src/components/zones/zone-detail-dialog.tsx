@@ -68,7 +68,11 @@ export function ZoneDetailDialog({ zoneId, open, onOpenChange, onReport }: Props
                 feed={data.feed}
               />
 
-              {data.eta && <ETACard eta={data.eta} />}
+              {data.eta ? (
+                <ETACard eta={data.eta} />
+              ) : isActiveOutage(data.status, data.outage_started_at) ? (
+                <ETAEmpty />
+              ) : null}
 
               <FeedSection feed={data.feed} />
             </div>
@@ -193,6 +197,25 @@ function ETACard({ eta }: { eta: ETAResult }) {
       <p className="text-xs text-muted-foreground">{eta.label}</p>
       <p className="text-xs text-muted-foreground tabular-nums">
         {eta.elapsed_min}m elapsed · avg {eta.average_duration_min}m
+      </p>
+    </div>
+  )
+}
+
+function isActiveOutage(status: ZoneStatus, outageStartedAt: string | null): boolean {
+  if (!outageStartedAt) return false
+  return status === "confirmed_out" || status === "conflicted"
+}
+
+function ETAEmpty() {
+  return (
+    <div className="flex flex-col gap-2 rounded-lg border border-dashed bg-card/50 p-4">
+      <h4 className="flex items-center gap-1.5 text-sm font-medium">
+        <Timer className="size-4 text-muted-foreground" aria-hidden />
+        No estimate yet
+      </h4>
+      <p className="text-xs leading-relaxed text-muted-foreground">
+        We need at least one completed outage to estimate when power usually returns. We'll show a projection here once this outage closes.
       </p>
     </div>
   )
