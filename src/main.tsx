@@ -12,6 +12,15 @@ import { queryClient } from "@/lib/query-client"
 import { router } from "@/router"
 import "./index.css"
 
+const OLD_HOSTS = ["dumsor-tracker.vercel.app"]
+const NEW_HOST = "odumsor.com"
+
+if (OLD_HOSTS.includes(window.location.hostname)) {
+  window.location.replace(
+    `${window.location.protocol}//${NEW_HOST}${window.location.pathname}${window.location.search}${window.location.hash}`
+  )
+}
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ErrorBoundary>
